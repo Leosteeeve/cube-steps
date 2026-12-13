@@ -6,8 +6,10 @@ import { createCmllDemonstration } from '../../methods/roux-advanced/cmll/demons
 import { ROUX_FRAMES } from '../../methods/roux-advanced/frames';
 import { CmllFrameSelect } from './CmllCasePage';
 import { CatalogCaseLink } from '../../app/algorithms/CatalogCaseLink';
+import { matchMoves } from '../../app/algorithms/move-search';
 import { CaseDiagram } from '../../app/algorithms/CaseDiagram';
 import {
+  CatalogMatch,
   CatalogPractice,
   CatalogResults,
   CatalogSearch,
@@ -21,18 +23,21 @@ import {
 import { getCmllPracticeStore, type CmllPracticeSelection } from './preferences';
 
 const families = [...new Set(CMLL_CATALOG.cases.map((c) => c.family))];
+const variants = Object.values(CMLL_CATALOG.variants);
 const useLibraryDraft = createCatalogDraft<CmllPracticeSelection>();
 
 const CornerPattern = memo(function CornerPattern({
   engine,
   entry,
+  variantId = entry.variantIds[0],
   frameId,
 }: {
   engine: CubeEngine;
   entry: (typeof CMLL_CATALOG.cases)[number];
+  variantId?: string;
   frameId: RouxFrameId;
 }) {
-  const { source } = createCmllDemonstration(engine, entry.id, entry.variantIds[0], frameId, 0);
+  const { source } = createCmllDemonstration(engine, entry.id, variantId, frameId, 0);
   if (source.kind !== 'cmll') throw Error('Expected a CMLL demonstration.');
   const state = source.prepared.timeline.states[0];
   const targets = engine
@@ -49,9 +54,19 @@ export function CmllLibrary({ engine }: { engine: CubeEngine }) {
   const { family, search, practice } = draft;
   const { caseIds, frameId } = practice;
   const frame = ROUX_FRAMES.find((f) => f.id === frameId)!;
+  const matches = matchMoves(search, variants);
   const visible = CMLL_CATALOG.cases.filter(
-    (c) => (family === 'all' || c.family === family) && matchesCatalogCase(search, c, families),
+    (c) =>
+      (family === 'all' || c.family === family) &&
+      (matches ? matches.has(c.id) : matchesCatalogCase(search, c, families)),
   );
+  function caseHref(id: string) {
+    const params = new URLSearchParams();
+    const match = matches?.get(id);
+    if (match) params.set('variant', match.variant.id);
+    if (frameId !== 'white-blue') params.set('frame', frameId);
+    return '#/cmll/' + id + (params.size ? '?' + params.toString() : '');
+  }
   function choose(ids: readonly string[], checked: boolean) {
     update({ practice: { ...practice, caseIds: changeCaseSelection(caseIds, ids, checked) } });
   }
@@ -76,7 +91,7 @@ export function CmllLibrary({ engine }: { engine: CubeEngine }) {
           <CatalogSearch
             value={search}
             onChange={(value) => update({ search: value })}
-            example="Try Pi3, Right Bar or a family name"
+            example="Pi3, Right Bar or R U R′"
           />
           <div className="index-selectors">
             <label>
@@ -121,7 +136,12 @@ export function CmllLibrary({ engine }: { engine: CubeEngine }) {
           {visible.map((c) => (
             <article className="cmll-card index-case" key={c.id}>
               <div className="index-figure">
-                <CornerPattern engine={engine} entry={c} frameId={frameId} />
+                <CornerPattern
+                  engine={engine}
+                  entry={c}
+                  variantId={matches?.get(c.id)?.variant.id}
+                  frameId={frameId}
+                />
               </div>
               <div className="index-case-info">
                 <p className="index-id">
@@ -129,11 +149,12 @@ export function CmllLibrary({ engine }: { engine: CubeEngine }) {
                 </p>
                 <h2>
                   <CatalogCaseLink
-                    href={'#/cmll/' + c.id + (frameId === 'white-blue' ? '' : '?frame=' + frameId)}
+                    href={caseHref(c.id)}
                     name={'Open CMLL ' + c.family + ' ' + c.label}
                     label={c.label}
                   />
                 </h2>
+                <CatalogMatch match={matches?.get(c.id)} />
                 <label className="index-check">
                   <input
                     type="checkbox"

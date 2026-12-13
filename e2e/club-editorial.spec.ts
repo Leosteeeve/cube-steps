@@ -40,6 +40,19 @@ for (const width of [320, 375, 768, 1024, 1440]) {
   });
 }
 
+test('the learning menu fits the viewport even when the tools row shrinks', async ({ page }) => {
+  await page.goto('club/#/learn/notation');
+  await dismissTutorialForTest(page);
+  const nav = page.getByRole('navigation', { name: 'Learning tools' });
+  const menu = nav.getByRole('button', { name: 'More tools' });
+  await menu.click();
+  const panel = nav.locator('.section-menu-panel');
+  for (const width of [320, 701, 768, 900, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 840 });
+    await expect(panel).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('learning tools menu supports keyboard navigation and route changes', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 844 });
   await page.goto('club/#/learn/roux/intro');

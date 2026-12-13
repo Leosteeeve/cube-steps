@@ -1,10 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useMotion } from '../../ui/motion';
 import { useSystemReducedMotion } from '../../ui/use-system-reduced-motion';
 import { buildHeroMesh, projectHeroFaces, sampleHeroPose } from './geometry';
 import fallback from './hero-static.svg';
 import './hero.css';
 const mesh = buildHeroMesh();
+
+type Point = readonly [number, number];
+// Interpolate along the projected edges so the rounding follows a turning sticker.
+function stickerPath(context: CanvasRenderingContext2D, points: readonly Point[]) {
+  const inset = ([x, y]: Point, [u, v]: Point): Point => [x + (u - x) * 0.13, y + (v - y) * 0.13];
+  context.moveTo(...inset(points[0], points[1]));
+  for (let i = 1; i <= 4; i++) {
+    const corner = points[i % 4];
+    context.lineTo(...inset(corner, points[i - 1]));
+    context.quadraticCurveTo(...corner, ...inset(corner, points[(i + 1) % 4]));
+  }
+}
 
 export function HeroCube() {
   const canvas = useRef<HTMLCanvasElement>(null),
@@ -25,7 +37,7 @@ export function HeroCube() {
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = canvas.current;
     if (!element || failed) return;
     let frame = 0,
@@ -38,14 +50,25 @@ export function HeroCube() {
         if (!context) throw new Error('Canvas unavailable');
         const size = element.getBoundingClientRect().width || 400;
         const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        element.width = Math.round(size * ratio);
-        element.height = element.width;
+        const resolution = Math.round(size * ratio);
+        if (element.width !== resolution || element.height !== resolution) {
+          element.width = resolution;
+          element.height = resolution;
+        }
         context.setTransform(element.width, 0, 0, element.height, 0, 0);
         context.clearRect(0, 0, 1, 1);
         for (const face of projectHeroFaces(mesh, sampleHeroPose(elapsed.current))) {
           context.beginPath();
-          context.moveTo(...face.points[0]);
-          face.points.slice(1).forEach((point) => context.lineTo(...point));
+          if (face.id.endsWith('-sticker')) stickerPath(context, face.points);
+          else {
+            context.moveTo(...face.points[0]);
+            face.points.slice(1).forEach((point) => context.lineTo(...point));
+            context.closePath();
+            context.lineWidth = 0.006;
+            context.lineJoin = 'round';
+            context.strokeStyle = face.fill;
+            context.stroke();
+          }
           context.closePath();
           context.fillStyle = face.fill;
           context.fill();
@@ -100,6 +123,7 @@ export function HeroCube() {
           <span>Static illustration</span>
         ) : (
           <button type="button" onClick={() => setPaused((value) => !value)}>
+            <span aria-hidden="true" className={paused ? 'hero-play' : 'hero-pause'} />
             {paused ? 'Watch a turn' : 'Pause turn'}
           </button>
         )}

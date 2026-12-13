@@ -52,3 +52,33 @@ it('returns a structured phase failure and no partial trace on budget exhaustion
   expect(result).toMatchObject({ ok: false, code: 'budget', stageId: 'cfop-cross' });
   expect('trace' in result).toBe(false);
 });
+it('accepts a one-turn insertion when lifting the edge exceeds the budget', () => {
+  const initial = engine.apply(engine.solved(), ['x2', "F'"]);
+  const result = solveCFOP(engine, initial, { maxActions: 1, maxMoves: 1 });
+  if (!result.ok) throw new Error(result.message);
+  expect(flattenTrace(result.trace).moves).toEqual(['F']);
+  const cross = result.trace.stages[0].actions[0];
+  expect(CFOP_RUNTIME.checkAction(engine, { ...cross, moves: ["F'"] }, 'cfop-cross')).toBe(false);
+  expect(solveCFOP(engine, initial, { maxActions: 1, maxMoves: 0 })).toMatchObject({
+    ok: false,
+    code: 'budget',
+    stageId: 'cfop-cross',
+  });
+});
+
+it('compares the whole route even when the direct cross is shorter', () => {
+  // Seed 4 has a shorter direct cross but needs more moves in later stages.
+  for (const [seed, limit] of [
+    [3, 100],
+    [4, 97],
+  ]) {
+    const initial = engine.apply(engine.solved(), seededScramble(seed));
+    const result = solveCFOP(engine, initial);
+    if (!result.ok) throw new Error(result.message);
+    const { moves } = flattenTrace(result.trace);
+    expect(moves.filter((m) => !/^[xyz]/.test(m)).length, `seed ${seed}`).toBeLessThanOrEqual(
+      limit,
+    );
+    expect(engine.isSolved(engine.apply(initial, moves))).toBe(true);
+  }
+});

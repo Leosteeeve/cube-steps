@@ -20,10 +20,10 @@ export function AnalyzePage({
     >
       {!state.snapshot.routes.length ? (
         <div className="lab-card">
-          <h2>Find your flow.</h2>
+          <h2>How to compare routes</h2>
           <p>
-            Choose your starting cube and cross colors, then Analyze. Complete routes appear as they
-            pass physical verification.
+            Enter a scramble or the colors on your cube, choose the cross colors, then press
+            Analyze. Each route appears after the solver checks it.
           </p>
           <p>No result yet. An incomplete search is not proof that your cube is illegal.</p>
         </div>

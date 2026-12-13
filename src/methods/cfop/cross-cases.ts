@@ -2,6 +2,26 @@ import type { CubeEngine, CubeState, TeachingMove } from '../../core/types';
 import { pieceSolved } from '../shared/pieces';
 export const CROSS_CASES: Readonly<Record<string, { moves: TeachingMove[]; explanation: string }>> =
   {
+    'direct-FR': {
+      moves: ['F'],
+      explanation:
+        'The front sticker already matches its center. Turn F to bring white from the right to the bottom.',
+    },
+    'direct-FL': {
+      moves: ["F'"],
+      explanation:
+        "The front sticker already matches its center. Turn F' to bring white from the left to the bottom.",
+    },
+    'direct-UR': {
+      moves: ["R'", 'F', 'R'],
+      explanation:
+        "Turn R' to bring the edge to front-right. Insert it with F, then turn R to restore the right cross edge.",
+    },
+    'direct-UL': {
+      moves: ['L', "F'", "L'"],
+      explanation:
+        "Turn L to bring the edge to front-left. Insert it with F', then turn L' to restore the left cross edge.",
+    },
     'extract-DF': {
       moves: ['F2'],
       explanation:
@@ -64,6 +84,7 @@ export function recognizeCross(
   engine: CubeEngine,
   state: CubeState,
   target: string,
+  direct = true,
 ): CrossMatch | null {
   const o = engine.observe(state),
     edge = o.edges.find((p) => p.id === target);
@@ -85,6 +106,19 @@ export function recognizeCross(
       recognition,
       explanation: `Rotate the whole cube to put the ${color} center in front, keeping white down. This edge belongs below that center.`,
     };
+  const insertion = CROSS_CASES[`direct-${edge.slot}`];
+  if (direct && insertion && (edge.stickers.F === color || edge.stickers.U === color))
+    return { caseId: `cross-direct-${edge.slot}`, ...insertion, kind: 'setup', recognition };
+  if (direct && edge.stickers.U === color) {
+    return {
+      caseId: 'cross-direct-align',
+      kind: 'setup',
+      moves: [edge.slot === 'UF' ? "U'" : 'U'],
+      recognition,
+      explanation:
+        'White faces sideways. Move this edge above the right center so it can enter the cross through the front-right slot.',
+    };
+  }
   const extraction = CROSS_CASES[`extract-${edge.slot}`];
   if (extraction)
     return { caseId: `cross-extract-${edge.slot}`, ...extraction, kind: 'setup', recognition };

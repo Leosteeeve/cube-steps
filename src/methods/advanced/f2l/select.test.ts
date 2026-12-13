@@ -30,6 +30,14 @@ it('chooses_pair_from_actual_state_instead_of_fixed_order', () => {
   }
   expect(different).toBeGreaterThan(0);
 });
+it('rules out worse visibility before spending the next-pair simulation budget', () => {
+  const selected = chooseF2LCandidate(engine, crossed(1), {
+    ...DEFAULT_F2L_LIMITS,
+    maxSimulations: 8000,
+  });
+  expect(selected.compared).toBe(32);
+  expect(selected.actions.flatMap((a) => a.moves).join(' ')).toBe("y U2 R' U' R U R' U' R");
+});
 it('uses_next_pair_tie_break_and_is_deterministic', () => {
   const state = crossed(4),
     selected = chooseF2LCandidate(engine, state);

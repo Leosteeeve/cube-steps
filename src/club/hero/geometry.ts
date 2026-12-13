@@ -81,15 +81,7 @@ export function sampleHeroPose(elapsedMs: number): HeroPose {
   const t = ((elapsedMs % 12000) + 12000) % 12000;
   const ease = (value: number) => (1 - Math.cos(Math.PI * value)) / 2;
   const turn =
-    t < 2000
-      ? 0
-      : t < 4000
-        ? ease((t - 2000) / 2000)
-        : t < 5000
-          ? 1
-          : t < 7000
-            ? 1 - ease((t - 5000) / 2000)
-            : 0;
+    t < 2700 ? ease(t / 2700) : t < 4500 ? 1 : t < 7000 ? 1 - ease((t - 4500) / 2500) : 0;
   const rock = Math.sin((t / 12000) * Math.PI * 2);
   return {
     upperAngle: turn === 0 ? 0 : (-turn * Math.PI) / 2,

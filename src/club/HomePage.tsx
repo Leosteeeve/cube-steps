@@ -1,9 +1,16 @@
+import { TourEntry } from './tutorial/TourEntry';
 import { HeroCube } from './hero/HeroCube';
 import { ProgressStatus } from './learning/use-club-progress';
 import { useGuidanceTarget } from '../ui/guidance';
 import { SectionReveal } from './components/SectionReveal';
 
-export function HomePage({ resumeHref }: { resumeHref?: string }) {
+export function HomePage({
+  resumeHref,
+  resumeMethod,
+}: {
+  resumeHref?: string;
+  resumeMethod?: string;
+}) {
   const start = useGuidanceTarget('home.start'),
     learn = useGuidanceTarget('home.learn'),
     moves = useGuidanceTarget('home.moves'),
@@ -14,76 +21,72 @@ export function HomePage({ resumeHref }: { resumeHref?: string }) {
       <section className="club-opening club-container" aria-labelledby="club-welcome-title">
         <div className="club-masthead">
           <p className="club-kicker">
-            Webb Cubing Club <span aria-hidden="true"> / </span> A student-led club at Webb
+            <span className="club-facelets" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            A student-led club at Webb
           </p>
-          <span className="club-facelets" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
+          <TourEntry tourId="home" />
         </div>
-        <h1 id="club-welcome-title">
-          Pick up <span>a cube.</span>
-        </h1>
-        <div className="club-opening-bottom">
-          <p className="club-intro">
-            Learn your first solve, share a different approach, or practice for a faster time.
-            There’s room to start wherever you are.
-          </p>
-          <div className="club-actions">
-            <a ref={start} className="club-primary" href={resumeHref ?? '#/find-your-route'}>
-              {resumeHref ? 'Resume learning' : 'Find my starting point'}{' '}
-              <span aria-hidden="true">↗</span>
-            </a>
+        <div className="club-opening-spread">
+          <div className="club-opening-copy">
+            <h1 id="club-welcome-title">
+              Pick up <span>a cube.</span>
+            </h1>
+            <p className="club-intro">
+              Learn your first solve with a friend at Webb Cubing Club, or race the same scramble
+              and compare your moves.
+            </p>
+            <div className="club-actions">
+              <a ref={start} className="club-primary" href={resumeHref ?? '#/find-your-route'}>
+                {resumeHref ? 'Resume learning' : 'Find my starting point'}{' '}
+                <span aria-hidden="true">→</span>
+              </a>
+              {resumeMethod && <span className="club-resume-method">{resumeMethod}</span>}
+            </div>
           </div>
+          <figure className="club-cube-study">
+            <HeroCube />
+            <figcaption>
+              <span>U · U′</span> Turn the top layer, then undo it.
+            </figcaption>
+          </figure>
         </div>
       </section>
-      <SectionReveal
-        as="section"
-        className="club-practice-spread club-container"
-        aria-label="Inside the club"
-      >
-        <div className="club-cube-study">
-          <div className="club-study-caption">
-            <span>01 — The familiar 3 × 3</span>
-            <span className="club-notation" aria-hidden="true">
-              U · U′
-            </span>
-          </div>
-          <HeroCube />
-          <p>Same cube. A different way to see it.</p>
-        </div>
-        <div className="club-start-here">
-          <p className="club-kicker">Beyond the screen</p>
-          <h2>
-            Bring a cube.
-            <br />
-            Work it out together.
-          </h2>
-          <p>
-            Our online practice space supports learning in club and at home. Bring a question, try a
-            move, and share what clicks.
-          </p>
-          <dl className="club-how-it-works">
-            <div>
-              <dt>Learn</dt>
-              <dd>Take turns explaining a tricky step.</dd>
-            </div>
-            <div>
-              <dt>Compare</dt>
-              <dd>Try two ways to solve the same pieces.</dd>
-            </div>
-            <div>
-              <dt>Practice</dt>
-              <dd>Pick up a lesson or time a few solves at home.</dd>
-            </div>
-          </dl>
-          <ProgressStatus />
-        </div>
-      </SectionReveal>
+      <nav className="club-tool-list club-container" aria-label="Practice shortcuts">
+        <a ref={moves} href="#/moves">
+          <span className="club-tool-symbol" aria-hidden="true">
+            R′
+          </span>
+          <span>
+            Move Explorer<small>See how each turn works</small>
+          </span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a ref={timer} href="#/timer">
+          <span className="club-tool-symbol" aria-hidden="true">
+            :00
+          </span>
+          <span>
+            Practice timer<small>Time a solve and track your averages</small>
+          </span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="#/algorithms">
+          <span className="club-tool-symbol" aria-hidden="true">
+            [ ]
+          </span>
+          <span>
+            Algorithm library<small>Look up a case or build a practice set</small>
+          </span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </nav>
       <SectionReveal
         as="section"
         className="club-pathways club-container"
@@ -94,9 +97,11 @@ export function HomePage({ resumeHref }: { resumeHref?: string }) {
             <p className="club-kicker">Find your way in</p>
             <h2 id="club-pathways-title">Start where you are.</h2>
           </div>
-          <a className="club-text-link" href="#/find-your-route">
-            Not sure? Take the short quiz <span aria-hidden="true">↗</span>
-          </a>
+          {resumeHref && (
+            <a className="club-text-link" href="#/find-your-route">
+              Take the short quiz <span aria-hidden="true">↗</span>
+            </a>
+          )}
         </div>
         <ol className="club-path-list">
           <li className="club-path-row">
@@ -116,10 +121,7 @@ export function HomePage({ resumeHref }: { resumeHref?: string }) {
               02
             </span>
             <h3>I can solve. Help me improve.</h3>
-            <p>
-              Learn more efficient moves: pair corners and edges with CFOP, or build blocks with
-              Roux.
-            </p>
+            <p>Pair corners and edges with CFOP, or build blocks with Roux.</p>
             <div className="club-path-action">
               <a className="club-text-link" href="#/learn/cfop/intro">
                 Learn CFOP <span aria-hidden="true">→</span>
@@ -160,48 +162,18 @@ export function HomePage({ resumeHref }: { resumeHref?: string }) {
           </div>
         </div>
       </SectionReveal>
-      <SectionReveal as="section" className="club-tool-shelf" aria-labelledby="club-tools-title">
-        <div className="club-container club-tool-layout">
+      <SectionReveal as="section" className="club-at-webb" aria-labelledby="club-together">
+        <div className="club-container">
           <div>
-            <p className="club-kicker">The CubeSteps tools</p>
-            <h2 id="club-tools-title">
-              A little practice
-              <br />
-              goes a long way.
-            </h2>
-            <p>No account needed. Your learning progress and timer history stay in this browser.</p>
+            <p className="club-kicker">At Webb Cubing Club</p>
+            <h2 id="club-together">Work it out together.</h2>
           </div>
-          <div className="club-tool-list">
-            <a ref={moves} href="#/moves">
-              <span className="club-tool-symbol" aria-hidden="true">
-                R′
-              </span>
-              <div>
-                <h3>Move Explorer</h3>
-                <p>A letter, a face, a turn. Watch how they connect.</p>
-              </div>
-              <span aria-hidden="true">↗</span>
-            </a>
-            <a ref={timer} href="#/timer">
-              <span className="club-tool-symbol" aria-hidden="true">
-                :00
-              </span>
-              <div>
-                <h3>Practice timer</h3>
-                <p>Generate a scramble. Time a solve. Review your own history.</p>
-              </div>
-              <span aria-hidden="true">↗</span>
-            </a>
-            <a href="#/algorithms">
-              <span className="club-tool-symbol" aria-hidden="true">
-                [ ]
-              </span>
-              <div>
-                <h3>Algorithm library</h3>
-                <p>Look up a case and follow the sequence on the cube.</p>
-              </div>
-              <span aria-hidden="true">↗</span>
-            </a>
+          <div>
+            <p>
+              Try the same scramble with a partner. Pause after the first few turns and explain
+              which pieces you’re watching. Then swap cubes and try their approach.
+            </p>
+            <ProgressStatus />
           </div>
         </div>
       </SectionReveal>

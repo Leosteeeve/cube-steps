@@ -9,10 +9,23 @@ import { CaseDiagram } from './CaseDiagram';
 import { useFixtures } from './use-fixtures';
 import './algorithm-library.css';
 import { useGuidanceTarget } from '../../ui/guidance';
-export function AlgorithmDetailPage({ engine, caseId }: { engine: CubeEngine; caseId: string }) {
+export function AlgorithmDetailPage({
+  engine,
+  caseId,
+  variantId,
+}: {
+  engine: CubeEngine;
+  caseId: string;
+  variantId?: string;
+}) {
   const c = getAlgorithmCase(caseId);
-  return c ? (
-    <CaseDetail key={caseId} engine={engine} entry={c} />
+  return c && (!variantId || c.variantIds.includes(variantId)) ? (
+    <CaseDetail
+      key={variantId ?? caseId}
+      engine={engine}
+      entry={c}
+      initialVariant={variantId ?? c.defaultVariantId}
+    />
   ) : (
     <section className="algorithm-library">
       <h1>Case not found.</h1>
@@ -21,10 +34,18 @@ export function AlgorithmDetailPage({ engine, caseId }: { engine: CubeEngine; ca
     </section>
   );
 }
-function CaseDetail({ engine, entry: c }: { engine: CubeEngine; entry: AlgorithmCase }) {
+function CaseDetail({
+  engine,
+  entry: c,
+  initialVariant,
+}: {
+  engine: CubeEngine;
+  entry: AlgorithmCase;
+  initialVariant: string;
+}) {
   const holdingTarget = useGuidanceTarget('algorithm.holding'),
     formulaTarget = useGuidanceTarget('algorithm.formula');
-  const [variantId, setVariantId] = useState(c.defaultVariantId),
+  const [variantId, setVariantId] = useState(initialVariant),
     fixtures = useFixtures();
   const variant = registry.variants[variantId];
   const clip = useMemo(() => {

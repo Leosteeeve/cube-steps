@@ -1,6 +1,32 @@
 import { test, expect } from '@playwright/test';
 import { dismissTutorialForTest } from './helpers/tutorial';
 
+for (const library of ['algorithms', 'cmll']) {
+  test(`${library} finds consecutive turns and opens the same formula on a phone`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('club/#/' + library);
+    if (library === 'algorithms') await dismissTutorialForTest(page);
+    const input = page.getByRole('searchbox', { name: 'Search cases' });
+    await input.fill('R U R′');
+    const tile = page.locator('.index-case').first();
+    await expect(tile.locator('mark')).toHaveText("R U R'");
+    const link = tile.getByRole('link');
+    const href = await link.getAttribute('href');
+    const variantId = new URLSearchParams(href!.split('?')[1]).get('variant');
+    expect(variantId).toBeTruthy();
+    await link.click();
+    await expect(page.getByLabel('Formula variant')).toHaveValue(variantId!);
+    await page.goBack();
+    await expect(input).toHaveValue('R U R′');
+    await input.fill('R R R R R R R');
+    await expect(page.getByRole('heading', { name: 'No matching cases' })).toBeVisible();
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await expect(input).toHaveValue('');
+  });
+}
+
 test('keeps the CFOP lookup and selection through keyboard detail and practice navigation', async ({
   page,
 }) => {

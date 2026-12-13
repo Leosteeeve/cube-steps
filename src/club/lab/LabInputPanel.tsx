@@ -39,7 +39,6 @@ export function LabInputPanel() {
   return (
     <aside className="lab-card lab-input" ref={inputTarget}>
       <h2>Your starting point</h2>
-      <p className="muted">One cube state. Several ways through.</p>
       <fieldset>
         <legend>Input</legend>
         <div className="lab-actions">

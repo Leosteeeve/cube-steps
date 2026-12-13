@@ -3,9 +3,11 @@ import { SectionMenu } from '../../ui/SectionMenu';
 export function ClubHeader({
   active,
   timerAvailable,
+  solveHref,
 }: {
-  active: 'home' | 'moves' | 'learn' | 'timer' | 'guide' | 'lab' | undefined;
+  active: 'home' | 'solve' | 'learn' | 'guide' | undefined;
   timerAvailable: boolean;
+  solveHref: string;
 }) {
   return (
     <header className="club-header">
@@ -43,6 +45,13 @@ export function ClubHeader({
           Guide
         </a>
       </nav>
+      <a
+        className="club-primary club-solve-link"
+        href={solveHref}
+        aria-current={active === 'solve' ? 'page' : undefined}
+      >
+        Solve your cube <span aria-hidden="true">→</span>
+      </a>
     </header>
   );
 }

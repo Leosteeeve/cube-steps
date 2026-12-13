@@ -24,7 +24,7 @@ import {
 import { createCubingAdapter } from './cubing-adapter';
 import { RegripGuide } from './RegripGuide';
 import { CubeStage } from './CubeStage';
-import { SolveTurnCue } from './SolveTurnCue';
+import { SolveMovePanel } from './SolveTurnCue';
 import { createCubeViewStore, type CubeViewPreferences } from './view-preferences';
 import { CubeNet } from './CubeNet';
 import { targetFacelets } from './target-view';
@@ -146,6 +146,9 @@ export function PlaybackView({
   }, [needsAdvancedRoux, rouxFrame, source]);
   const host = useRef<HTMLDivElement>(null),
     controller = useRef<SourcePlaybackController | null>(null);
+  const singleMove = useRef<HTMLButtonElement>(null);
+  const checkpoint = useRef<HTMLButtonElement>(null);
+  const followFocus = useRef(false);
   const [snapshot, setSnapshot] = useState<SourcePlaybackSnapshot | null>(null),
     [error, setError] = useState(''),
     [ready, setReady] = useState(false),
@@ -193,6 +196,10 @@ export function PlaybackView({
     setError('');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const unsubscribe = player.subscribe((s) => {
+      // Capture focus before React replaces the checkpoint or disables the final step.
+      const focused = document.activeElement;
+      followFocus.current =
+        focused !== null && (focused === singleMove.current || focused === checkpoint.current);
       setSnapshot(s);
       positionCallback.current?.(s);
       if (adapter) {
@@ -327,6 +334,16 @@ export function PlaybackView({
     nextTarget = useGuidanceTarget('player.next', ready && !!s && s.moveIndex < s.total),
     turnTarget = useGuidanceTarget('player.turn', ready);
   const currentStage = player?.timeline.sections.find((item) => item.id === s?.sectionId);
+  useLayoutEffect(() => {
+    if (!followFocus.current) return;
+    followFocus.current = false;
+    const next = checkpoint.current ?? singleMove.current;
+    // Some engines blur a disabled button only after layout, others already have.
+    const active = document.activeElement;
+    if (next && next !== active && (active === document.body || active === singleMove.current)) {
+      next.focus({ preventScroll: true });
+    }
+  }, [s]);
   const range = player?.timeline.actions[s?.actionIndex ?? -1],
     action = Boolean(currentStage?.skipReason) ? undefined : range?.action;
   const alg = action?.algorithmId ? method.algorithms[action.algorithmId] : undefined;
@@ -368,6 +385,32 @@ export function PlaybackView({
     [engine, s?.boundaryState, action, focused],
   );
   const centers = s ? engine.observe(s.boundaryState).centers : null;
+  const solving = source.kind === 'solve';
+  const speedControl = (
+    <label className="speed">
+      Speed
+      <select
+        aria-label="Playback speed"
+        value={s?.speed ?? 1}
+        onChange={(e) => player?.setSpeed(Number(e.target.value))}
+      >
+        {[0.25, 0.5, 1, 2].map((v) => (
+          <option key={v} value={v}>
+            {v}×
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  const playControl = (
+    <button
+      className="play-button"
+      disabled={!ready || !s?.total}
+      onClick={() => (s?.playing ? player?.pause() : player?.play())}
+    >
+      {s?.playing ? 'Pause' : 'Play'} <span aria-hidden="true">{s?.playing ? 'Ⅱ' : '▶'}</span>
+    </button>
+  );
   return (
     <div className="player-area" data-solve-player={source.kind === 'solve' ? true : undefined}>
       <section
@@ -392,6 +435,12 @@ export function PlaybackView({
             s && (
               <RegripGuide
                 engine={engine}
+                compact={solving}
+                nextRotation={
+                  solving && action && s.currentMove && /^[xyz]/.test(s.currentMove)
+                    ? player?.timeline.states[s.moveIndex + 1]
+                    : undefined
+                }
                 sliceMethod={
                   source.kind === 'roux-lab' ||
                   source.kind === 'roux-lesson' ||
@@ -421,8 +470,15 @@ export function PlaybackView({
             />
           )}
           <div ref={controlsTarget} className="playback-toolbar">
-            {source.kind === 'solve' && s?.currentMove && !currentStage?.skipReason && (
-              <SolveTurnCue move={s.currentMove} />
+            {solving && s && centers && player && (
+              <SolveMovePanel
+                checkpointRef={checkpoint}
+                player={player}
+                position={s}
+                ready={ready}
+                centers={centers}
+                canJump={!!onSectionChange}
+              />
             )}
             {s && player && s.total > 0 && (
               <ol className="nearby-moves" aria-label="Nearby moves">
@@ -434,9 +490,11 @@ export function PlaybackView({
                         type="button"
                         aria-label={`Go to move ${index + 1}: ${move.replaceAll("'", '′')}`}
                         aria-current={index === s.moveIndex ? 'step' : undefined}
+                        data-completed={solving && index < s.moveIndex ? true : undefined}
                         disabled={!ready}
                         onClick={() => player.seekMove(index)}
                       >
+                        {solving && <span aria-hidden="true">{index + 1}</span>}
                         {move.replaceAll("'", '′')}
                       </button>
                     </li>
@@ -451,16 +509,27 @@ export function PlaybackView({
                 disabled={!ready || !s || (s.moveIndex === 0 && s.progress === 0)}
                 onClick={() => player?.step(-1)}
               >
-                {source.kind === 'solve' ? 'Prev' : '←'}
+                {solving ? '← Prev' : '←'}
               </button>
-              <button
-                className="play-button"
-                disabled={!ready || !s?.total}
-                onClick={() => (s?.playing ? player?.pause() : player?.play())}
-              >
-                {s?.playing ? 'Pause' : 'Play'}{' '}
-                <span aria-hidden="true">{s?.playing ? 'Ⅱ' : '▶'}</span>
-              </button>
+              {solving ? (
+                <button
+                  type="button"
+                  className="show-move"
+                  ref={singleMove}
+                  disabled={!ready || !s?.currentMove || !!currentStage?.skipReason}
+                  aria-disabled={s?.playing || undefined}
+                  onClick={() => {
+                    if (!player || player.snapshot().playing) return;
+                    if (error || matchMedia('(prefers-reduced-motion: reduce)').matches)
+                      player.step(1);
+                    else player.playOneMove();
+                  }}
+                >
+                  Show one move
+                </button>
+              ) : (
+                playControl
+              )}
               <button
                 className="icon-button"
                 aria-label="Next move"
@@ -473,27 +542,17 @@ export function PlaybackView({
                   if (player.snapshot().moveIndex > before) emit({ name: 'player-next' });
                 }}
               >
-                {source.kind === 'solve' ? 'Next' : '→'}
+                {solving ? 'Next →' : '→'}
               </button>
-              <label className="speed">
-                Speed
-                <select
-                  aria-label="Playback speed"
-                  value={s?.speed ?? 1}
-                  onChange={(e) => player?.setSpeed(Number(e.target.value))}
-                >
-                  {[0.25, 0.5, 1, 2].map((v) => (
-                    <option key={v} value={v}>
-                      {v}×
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {!solving && speedControl}
             </div>
             <input
               className="move-range"
               type="range"
               aria-label="Move position"
+              aria-valuetext={
+                solving && s ? `${s.moveIndex} of ${s.total} moves complete` : undefined
+              }
               min="0"
               max={s?.total ?? 0}
               value={s?.moveIndex ?? 0}
@@ -501,7 +560,9 @@ export function PlaybackView({
               onChange={(e) => player?.seekMove(Number(e.target.value))}
             />
             <div className="player-options">
-              <label>
+              {solving && playControl}
+              {solving && speedControl}
+              <label className="target-option">
                 <input
                   type="checkbox"
                   checked={focused}

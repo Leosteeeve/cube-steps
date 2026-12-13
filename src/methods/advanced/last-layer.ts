@@ -7,6 +7,8 @@ import { recognizeAdvancedPLL } from './recognize-pll';
 import { ALGORITHM_REGISTRY } from '../../algorithms/registry';
 import { RuleError } from '../shared/trace';
 import { describeCaseRecognition } from '../../algorithms/recognition-evidence';
+import { canonicalHoldingMoves } from '../../core/holding-frame';
+import { combineAdjacentTurns } from '../shared/connected-actions';
 export function advancedLastLayerTargets(engine: CubeEngine, state: CubeState): string[] {
   const o = engine.observe(state);
   return [...o.edges, ...o.corners]
@@ -19,6 +21,27 @@ export function advancedAufMoves(engine: CubeEngine, state: CubeState): Teaching
       engine.isSolved(engine.apply(state, u)),
     ) ?? null
   );
+}
+/** Project the existing single-formula stages from a completed F2L endpoint.
+ * Each recognizer includes its physical hold. Never merge across stage boundaries.
+ */
+export function previewLastLayer(engine: CubeEngine, state: CubeState): TeachingMove[] {
+  const moves: TeachingMove[] = [];
+  for (const recognize of [recognizeAdvancedOLL, recognizeAdvancedPLL]) {
+    const match = recognize(engine, state);
+    if (!match) continue;
+    const stage = combineAdjacentTurns([
+      ...match.setup,
+      ...ALGORITHM_REGISTRY.variants[match.variantId].moves,
+    ]);
+    state = engine.apply(state, stage);
+    moves.push(...stage);
+  }
+  if (engine.isSolved(state)) return moves;
+  const hold = canonicalHoldingMoves(engine, state);
+  const auf = advancedAufMoves(engine, engine.apply(state, hold));
+  if (!auf) throw new RuleError('verification', 'advanced-auf', 'No final alignment after PLL.');
+  return [...moves, ...hold, ...auf];
 }
 function solveLastLayer(
   context: AdvancedContext,

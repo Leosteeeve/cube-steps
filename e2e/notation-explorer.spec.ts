@@ -55,10 +55,9 @@ for (const width of [360, 390, 768, 1024, 1440])
     await page.reload();
     await expect(page.getByLabel('Selected move')).toHaveText('U');
     await page.getByRole('link', { name: 'Home', exact: true }).click();
-    await expect(page.getByRole('link', { name: /^Move Explorer A letter/ })).toHaveAttribute(
-      'href',
-      '#/moves',
-    );
+    await expect(
+      page.getByRole('link', { name: /^Move Explorer See how each turn works/ }),
+    ).toHaveAttribute('href', '#/moves');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

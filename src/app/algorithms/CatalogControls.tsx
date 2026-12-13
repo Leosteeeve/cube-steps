@@ -1,5 +1,22 @@
 import type { ReactNode } from 'react';
+import type { MoveMatch } from './move-search';
 import './formula-index.css';
+
+export function CatalogMatch({ match }: { match?: MoveMatch }) {
+  if (!match) return null;
+  const {
+    variant: { moves },
+    start,
+    length,
+  } = match;
+  return (
+    <code className="index-match">
+      {start > 0 && moves.slice(0, start).join(' ') + ' '}
+      <mark>{moves.slice(start, start + length).join(' ')}</mark>
+      {start + length < moves.length && ' ' + moves.slice(start + length).join(' ')}
+    </code>
+  );
+}
 
 export function CatalogSearch({
   value,
@@ -95,7 +112,7 @@ export function CatalogResults({
       {!count ? (
         <div className="index-empty">
           <h2>No matching cases</h2>
-          <p>Try a different case name or clear the filters above.</p>
+          <p>Try a name or two or more moves separated by spaces. R and R′ are different turns.</p>
         </div>
       ) : (
         children

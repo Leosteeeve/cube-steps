@@ -57,6 +57,18 @@ export function ClubApp() {
     route,
     route.kind === 'learn' && !['notation', 'intro'].includes(route.lessonId),
   );
+  const currentMethod = 'method' in route ? route.method : progress.selectedMethod;
+  const solveHref = methodRoute(currentMethod, 'solve');
+  const learningTools = ![
+    'home',
+    'quiz',
+    'timer',
+    'moves',
+    'guide',
+    'lab',
+    'roux-lab',
+    'not-found',
+  ].includes(route.kind);
   return (
     <>
       <a
@@ -71,71 +83,54 @@ export function ClubApp() {
       </a>
       <ClubHeader
         active={
-          route.kind === 'home'
-            ? 'home'
-            : route.kind === 'timer'
-              ? 'timer'
-              : route.kind === 'moves'
-                ? 'moves'
-                : route.kind === 'guide'
-                  ? 'guide'
-                  : route.kind === 'lab' || route.kind === 'roux-lab'
-                    ? 'lab'
-                    : ['learn', 'solve', 'quiz'].includes(route.kind)
-                      ? 'learn'
-                      : undefined
+          route.kind === 'quiz'
+            ? 'learn'
+            : route.kind === 'home' ||
+                route.kind === 'learn' ||
+                route.kind === 'solve' ||
+                route.kind === 'guide'
+              ? route.kind
+              : undefined
         }
+        solveHref={solveHref}
         timerAvailable={true}
       />
       <main id="main" tabIndex={-1}>
         <TutorialRouteBoundary routeKey={JSON.stringify(route)} tourId={tourId}>
-          {tourId && !['timer', 'lab', 'roux-lab'].includes(route.kind) && (
-            <TourEntry
-              tourId={tourId}
-              ready={route.kind === 'home' || route.kind === 'quiz' || !!engine}
-            />
+          {tourId && (route.kind === 'quiz' || route.kind === 'moves') && (
+            <TourEntry tourId={tourId} ready={route.kind === 'quiz' || !!engine} />
           )}
-          {!['home', 'quiz', 'timer', 'moves', 'guide', 'lab', 'roux-lab', 'not-found'].includes(
-            route.kind,
-          ) && (
-            <nav className="club-tools" aria-label="Learning tools">
-              <a
-                aria-current={route.kind === 'learn' ? 'page' : undefined}
-                href={methodRoute(
-                  'method' in route ? route.method : progress.selectedMethod,
-                  'learn',
-                )}
-              >
-                Lessons
-              </a>
-              <a
-                aria-current={route.kind === 'solve' ? 'page' : undefined}
-                href={methodRoute(
-                  'method' in route ? route.method : progress.selectedMethod,
-                  'solve',
-                )}
-              >
-                Solve your cube
-              </a>
-              <a href="#/find-your-route">Find your route</a>
-              <SectionMenu
-                label="More tools"
-                currentHref={location.hash}
-                items={[
-                  { label: 'CFOP algorithms', href: '#/algorithms' },
-                  { label: 'CFOP formula practice', href: '#/practice' },
-                  { label: 'Move explorer', href: '#/moves' },
-                  { label: 'CMLL library', href: '#/cmll' },
-                  { label: 'CMLL practice', href: '#/cmll-practice' },
-                  ...('method' in route && route.method === 'roux-beginner'
-                    ? [{ label: 'Roux guide', href: '#/guide/roux' }]
-                    : []),
-                ]}
-              />
-            </nav>
+          {learningTools && (
+            <div className="club-context">
+              <nav className="club-tools" aria-label="Learning tools">
+                <a
+                  aria-current={route.kind === 'learn' ? 'page' : undefined}
+                  href={methodRoute(currentMethod, 'learn')}
+                >
+                  Lessons
+                </a>
+                <SectionMenu
+                  label="More tools"
+                  currentHref={location.hash}
+                  items={[
+                    { label: 'CFOP algorithms', href: '#/algorithms' },
+                    { label: 'CFOP formula practice', href: '#/practice' },
+                    { label: 'Move explorer', href: '#/moves' },
+                    { label: 'CMLL library', href: '#/cmll' },
+                    { label: 'CMLL practice', href: '#/cmll-practice' },
+                    { label: 'Find your route', href: '#/find-your-route' },
+                    ...('method' in route && route.method === 'roux-beginner'
+                      ? [{ label: 'Roux guide', href: '#/guide/roux' }]
+                      : []),
+                  ]}
+                />
+              </nav>
+              {tourId && <TourEntry tourId={tourId} ready={!!engine} />}
+            </div>
           )}
           {route.kind === 'home' ? (
             <HomePage
+              resumeMethod={progress.lastLesson && getMethod(progress.lastLesson.method).label}
               resumeHref={
                 progress.lastLesson
                   ? lessonRoute(progress.lastLesson.method, progress.lastLesson.lessonId)

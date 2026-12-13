@@ -1,6 +1,29 @@
 import { dismissTutorialForTest } from './helpers/tutorial';
 import { test, expect } from '@playwright/test';
 
+test('the club header opens the current solve method and all five lesson choices fit phones', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('club/');
+  await dismissTutorialForTest(page);
+  const solve = page
+    .getByRole('banner')
+    .getByRole('link', { name: 'Solve your cube', exact: true });
+  await expect(solve).toHaveAttribute('href', '#/solve');
+  await page.getByRole('link', { name: 'Learn Roux', exact: true }).click();
+  const methods = page.getByRole('navigation', { name: 'Teaching method' });
+  await expect(methods.getByRole('link')).toHaveCount(5);
+  expect(await methods.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+    true,
+  );
+  await expect(solve).toHaveAttribute('href', '#/solve/roux');
+  await solve.click();
+  await expect(page).toHaveURL(/#\/solve\/roux$/);
+  await expect(solve).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByLabel('Scramble sequence')).toBeVisible();
+});
+
 test('grouped navigation preserves Timer and Moves destinations through browser Back', async ({
   page,
 }) => {

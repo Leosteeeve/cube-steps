@@ -11,6 +11,7 @@ import { getMethod } from '../registry';
 import { createAdvancedRuntime } from './definition';
 import { verifyTrace } from '../shared/verification';
 import { getCaseFixture } from '../../algorithms/fixtures';
+import { countTeachingMoves } from '../../core/move-metrics';
 let engine: CubeEngine;
 const assets = {
   crossTable: {
@@ -69,6 +70,35 @@ it('returns_five_verified_stages', () => {
     expect(solveAdvancedCFOP(engine, initial, assets)).toEqual(r);
   }
 }, 120000);
+it('checks the last two insertions through final alignment without sacrificing visibility', () => {
+  const initial = engine.apply(engine.solved(), seededScramble(25));
+  const result = solveAdvancedCFOP(engine, initial, assets);
+  if (!result.ok) throw Error(result.message);
+  const f2l = result.trace.stages[1];
+  const choices = f2l.actions.flatMap((a) => a.joined?.sources ?? [a]).filter((a) => a.selection);
+  expect(choices.slice(-2).map((a) => a.selection)).toMatchObject([
+    { current: { quality: 0 }, next: { quality: 0 } },
+    { current: { quality: 0 } },
+  ]);
+  // The old locally cheapest pair left 34 F2L turns and 68 overall.
+  expect(
+    countTeachingMoves(f2l.actions.flatMap((a) => a.moves)).faceTurnEquivalents,
+  ).toBeLessThanOrEqual(30);
+  const moves = flattenTrace(result.trace).moves;
+  expect(countTeachingMoves(moves).faceTurnEquivalents).toBeLessThanOrEqual(65);
+  expect(countTeachingMoves(moves).rotations).toBeLessThanOrEqual(5);
+  expect(engine.isSolved(engine.apply(initial, moves))).toBe(true);
+});
+it('can choose an order that leaves PLL and final alignment solved', () => {
+  const initial = engine.apply(engine.solved(), seededScramble(208));
+  const result = solveAdvancedCFOP(engine, initial, assets);
+  if (!result.ok) throw Error(result.message);
+  const { trace } = result;
+  expect(trace.stages.slice(3).map((stage) => stage.status)).toEqual(['skipped', 'skipped']);
+  const moves = flattenTrace(trace).moves;
+  expect(countTeachingMoves(moves).faceTurnEquivalents).toBeLessThanOrEqual(40);
+  expect(engine.isSolved(engine.apply(initial, moves))).toBe(true);
+});
 it('skips_solved_inputs_in_all_24_frames', () => {
   for (const tilt of [[], ['x'], ['x2'], ["x'"], ['z'], ["z'"]] as TeachingMove[][])
     for (const spin of [[], ['y'], ['y2'], ["y'"]] as TeachingMove[][]) {

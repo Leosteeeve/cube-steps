@@ -150,10 +150,9 @@ function Body({
       {view === 'analyze' && <TourEntry tourId="roux-lab" ready={!trialLocked} />}
       <header className="roux-lab-intro">
         <span className="eyebrow">ROUX TEST LAB · EXPERIMENTAL</span>
-        <h1>Build less. Connect better.</h1>
+        <h1>Compare two-block solutions</h1>
         <p>
-          Explore the two blocks together. Keep a shortest-left-block reference, then compare the
-          handling in your own hands.
+          Try different starting colors. Compare both blocks, then time the routes on your cube.
         </p>
       </header>
       <nav className="roux-lab-tabs" aria-label="Roux Lab workspace" ref={viewsTarget}>
@@ -174,15 +173,6 @@ function Body({
         </p>
       )}
       <ResultSummary state={state} onStop={stop} />
-      <fieldset className="roux-notebook-lock" disabled={trialLocked}>
-        <ExperimentPanel
-          engine={engine}
-          state={state}
-          onLoad={loadExperiment}
-          onSaved={(experiment) => dispatch({ type: 'saved', experiment })}
-          quiesce={quiesce}
-        />
-      </fieldset>
       <div hidden={view !== 'analyze'}>
         <AnalyzePage
           engine={engine}
@@ -257,6 +247,15 @@ function Body({
           />
         )}
       </div>
+      <fieldset className="roux-notebook-lock" disabled={trialLocked}>
+        <ExperimentPanel
+          engine={engine}
+          state={state}
+          onLoad={loadExperiment}
+          onSaved={(experiment) => dispatch({ type: 'saved', experiment })}
+          quiesce={quiesce}
+        />
+      </fieldset>
     </section>
   );
 }

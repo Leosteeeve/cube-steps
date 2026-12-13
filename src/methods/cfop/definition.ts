@@ -19,7 +19,12 @@ export const CFOP_RUNTIME: MethodRuntime = {
         engine.observe(action.after).centers.D === 'white'
       );
     if (stage === 'cfop-cross') {
-      const match = recognizeCross(engine, action.before, action.targets[0]);
+      const match = recognizeCross(
+        engine,
+        action.before,
+        action.targets[0],
+        action.caseId.startsWith('cross-direct-'),
+      );
       return (
         !!match &&
         action.targets.length === 1 &&

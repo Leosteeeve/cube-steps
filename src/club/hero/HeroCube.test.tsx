@@ -14,6 +14,8 @@ const draw = {
   clearRect: vi.fn(),
   beginPath: vi.fn(),
   moveTo: vi.fn(),
+  quadraticCurveTo: vi.fn(),
+  stroke: vi.fn(),
   lineTo: vi.fn(),
   closePath: vi.fn(),
   fill: vi.fn(),
@@ -84,6 +86,7 @@ afterEach(() => {
 });
 it('stays still until requested and ends one demonstration without looping', () => {
   mount();
+  expect(draw.quadraticCurveTo).toHaveBeenCalled();
   expect(frames.size).toBe(0);
   fireEvent.click(screen.getByRole('button', { name: 'Watch a turn' }));
   expect(frames.size).toBe(1);

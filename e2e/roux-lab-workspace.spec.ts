@@ -10,7 +10,7 @@ for (const width of [1440, 390])
     await page.goto('club/');
     await dismissTutorialForTest(page);
     await page.goto('club/#/roux-lab');
-    await expect(page.getByRole('heading', { name: 'Build less. Connect better.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Compare two-block solutions' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Learning tools' })).toHaveCount(0);
     await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(8);
     await page.getByLabel('Scramble sequence').fill("D2 F' R' D");

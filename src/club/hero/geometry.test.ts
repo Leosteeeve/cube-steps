@@ -17,6 +17,7 @@ describe('decorative cube geometry', () => {
   });
   it('returns exactly to the assembled pose after the reversible loop', () => {
     expect(sampleHeroPose(0).upperAngle).toBe(0);
+    expect(sampleHeroPose(700).upperAngle).toBeLessThan(0);
     expect(Math.abs(sampleHeroPose(4500).upperAngle)).toBeCloseTo(Math.PI / 2);
     expect(sampleHeroPose(8000).upperAngle).toBe(0);
     expect(sampleHeroPose(12000)).toEqual(sampleHeroPose(0));

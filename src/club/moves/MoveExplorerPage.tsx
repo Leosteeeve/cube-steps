@@ -62,9 +62,8 @@ export function MoveExplorerPage({ engine }: { engine: CubeEngine }) {
   return (
     <section className="move-explorer">
       <header className="moves-heading">
-        <p className="eyebrow">THE CUBE’S LANGUAGE</p>
-        <h1>A letter. A turn. Now it clicks.</h1>
-        <p>Choose a move. Watch what turns. Try it on the cube in your hands.</p>
+        <h1>Move Explorer</h1>
+        <p>Choose a letter to see the turn. Hold your cube the same way and follow along.</p>
       </header>
       <div className="moves-workbench">
         <aside className="moves-picker" aria-label="Move selection">

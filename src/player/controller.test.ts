@@ -72,6 +72,47 @@ it('replays one complete action and cancels obsolete animation after seeking', (
   vi.advanceTimersByTime(2000);
   expect(player.snapshot()).toEqual(end);
 });
+it('shows a single move at renderer speed and stops exactly at its boundary', () => {
+  const player = createPlaybackController(engine, session);
+  const boundaries = player.timeline.states.map((_, i) => i * 600 + (i % 2) * 100);
+  player.setBoundaries(boundaries);
+  player.setSpeed(0.5);
+  player.playOneMove();
+  vi.advanceTimersByTime(800);
+  expect(player.snapshot()).toMatchObject({ playing: true, moveIndex: 0, timestamp: 400 });
+  player.pause();
+  player.playOneMove();
+  vi.advanceTimersByTime(610);
+  expect(player.snapshot()).toMatchObject({
+    playing: false,
+    moveIndex: 1,
+    progress: 0,
+    timestamp: boundaries[1],
+    boundaryState: player.timeline.states[1],
+  });
+  player.playOneMove();
+  vi.advanceTimersByTime(3000);
+  expect(player.snapshot()).toMatchObject({ playing: false, moveIndex: 2 });
+  player.play();
+  vi.advanceTimersByTime(2000);
+  expect(player.snapshot()).toMatchObject({ playing: true, moveIndex: 3 });
+  player.dispose();
+});
+it('cancels a pending single move on seek and stays solved on its final boundary', () => {
+  const player = createPlaybackController(engine, session);
+  player.playOneMove();
+  vi.advanceTimersByTime(240);
+  player.seekMove(5);
+  vi.advanceTimersByTime(3000);
+  expect(player.snapshot()).toMatchObject({ playing: false, moveIndex: 5, progress: 0 });
+  const last = player.snapshot().total;
+  player.seekMove(last - 1);
+  player.playOneMove();
+  vi.advanceTimersByTime(1100);
+  player.playOneMove();
+  expect(player.snapshot()).toMatchObject({ playing: false, moveIndex: last, currentMove: null });
+  player.dispose();
+});
 it('continues the full solution when Play follows a completed action replay', () => {
   const player = createPlaybackController(engine, session);
   const index = player.timeline.actions.findIndex((item) => item.action.kind === 'algorithm');

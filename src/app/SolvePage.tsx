@@ -273,7 +273,7 @@ export function SolvePage({
     >
       <header className="lesson-heading solve-heading">
         <h1>Solve your cube.</h1>
-        <p>Choose your method, set up your cube and follow the turns at your own pace.</p>
+        <p>Enter a scramble or your cube’s colors, then follow one move at a time.</p>
       </header>
       <MethodSelector method={method} kind="solve" />
       {store.isProtected() && (
@@ -291,17 +291,33 @@ export function SolvePage({
       )}
       <section className="solve-input-panel" aria-label="Starting cube">
         {session && (
-          <button
-            ref={inputToggle}
-            className="input-disclosure"
-            type="button"
-            aria-expanded={showInput}
-            aria-controls={inputPanelId}
-            onClick={() => setInputExpanded((value) => !value)}
-          >
-            {showInput ? 'Hide cube input' : 'Edit cube input'}
-            <span aria-hidden="true">{showInput ? '−' : '+'}</span>
-          </button>
+          <div className="solve-input-actions">
+            <button
+              ref={inputToggle}
+              className="input-disclosure"
+              type="button"
+              aria-expanded={showInput}
+              aria-controls={inputPanelId}
+              onClick={() => setInputExpanded((value) => !value)}
+            >
+              {showInput ? 'Hide cube input' : 'Edit cube input'}
+              <span aria-hidden="true">{showInput ? '−' : '+'}</span>
+            </button>
+            {!showInput && (
+              <button
+                type="button"
+                className="jump-to-player"
+                aria-controls={comparisonPlayerId}
+                onClick={() => {
+                  const player = document.getElementById(comparisonPlayerId);
+                  player?.focus({ preventScroll: true });
+                  player?.scrollIntoView({ block: 'start' });
+                }}
+              >
+                Jump to player <span aria-hidden="true">↓</span>
+              </button>
+            )}
+          </div>
         )}
         <div id={inputPanelId} hidden={!!session && !showInput}>
           <div

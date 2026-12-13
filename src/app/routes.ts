@@ -5,7 +5,7 @@ import { ADVANCED_ROUX_LESSON_IDS } from '../content/roux-advanced/lesson-ids';
 export type AppRoute =
   | { kind: 'practice' }
   | { kind: 'algorithms' }
-  | { kind: 'algorithm'; caseId: string }
+  | { kind: 'algorithm'; caseId: string; variantId?: string }
   | { kind: 'solve'; method: MethodId }
   | { kind: 'learn'; method: MethodId; lessonId: string }
   | { kind: 'not-found' };
@@ -33,7 +33,14 @@ export function parseRoute(hash: string, edition: MethodEdition = 'global'): App
   if (value === 'practice') return { kind: 'practice' };
   if (parts[0] === 'algorithms') {
     if (parts.length === 1) return { kind: 'algorithms' };
-    return parts.length === 2 ? { kind: 'algorithm', caseId: parts[1] } : { kind: 'not-found' };
+    if (parts.length !== 2) return { kind: 'not-found' };
+    const [caseId, query] = parts[1].split('?');
+    if (!query) return { kind: 'algorithm', caseId };
+    const params = new URLSearchParams(query);
+    const variantId = params.get('variant');
+    return variantId && params.size === 1 && parts[1].indexOf('?') === parts[1].lastIndexOf('?')
+      ? { kind: 'algorithm', caseId, variantId }
+      : { kind: 'not-found' };
   }
   if (parts[0] === 'solve') {
     if (parts.length === 1) return { kind: 'solve', method: 'lbl' };

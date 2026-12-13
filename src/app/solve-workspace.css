@@ -14,6 +14,31 @@
 .solve-heading p {
   margin: 0.5rem 0 0;
 }
+.solve-input-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.solve-input-actions .input-disclosure {
+  width: auto;
+  flex: 1 1 auto;
+  gap: 8px;
+}
+.solve-input-actions button {
+  min-height: 48px;
+  padding: 10px 14px;
+  font-size: 0.9375rem;
+  border-radius: var(--club-radius, 12px);
+}
+.solve-input-actions .jump-to-player {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+  font-weight: 600;
+}
+.solve-input-actions .jump-to-player:hover {
+  background: var(--club-accent-hover, #10543e);
+}
 [data-edition] .scramble-form.solve-scramble {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(175px, 25%);
@@ -146,78 +171,30 @@
 .solution-summary summary {
   padding-block: 8px;
 }
-.solve-turn-cue {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding-bottom: 14px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-}
-.solve-turn-cue code {
-  min-width: 2ch;
-  color: var(--green);
-  font: 400 clamp(2rem, 3vw, 2.75rem)/1.05 var(--club-mono, monospace);
-}
-.solve-turn-cue strong,
-.solve-turn-cue span {
-  display: block;
-}
-.solve-turn-cue strong {
-  font-size: 1rem;
-  color: var(--ink);
-}
-.solve-turn-cue span {
-  font-size: 0.875rem;
-  line-height: 1.45;
-  color: var(--muted);
-}
-[data-solve-player] .nearby-moves {
-  justify-content: start;
-  flex-wrap: wrap;
-  overflow: visible;
-}
-[data-solve-player] .nearby-moves button {
-  border-radius: 6px;
-  font-family: var(--club-mono, monospace);
-}
-[data-solve-player] .playback-controls {
-  justify-content: start;
-  flex-wrap: wrap;
-}
-[data-solve-player] .playback-controls .icon-button {
-  width: auto;
-  padding-inline: 12px;
-  min-width: 44px;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-[data-solve-player] .playback-controls .speed {
-  font-size: 0.8125rem;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-}
-[data-solve-player] .speed select {
-  min-height: 44px;
-  font-size: 0.875rem;
-}
-[data-solve-player] .move-range {
-  min-height: 24px;
-}
-[data-solve-player] .player-options {
-  flex-wrap: wrap;
-}
-[data-solve-player] .player-options :is(label, button) {
-  font-size: 0.8125rem;
-  min-height: 44px;
-}
 @media (max-width: 700px) {
+  [data-edition] .lesson-heading.solve-heading {
+    margin-bottom: 12px;
+    padding-bottom: 0;
+  }
+  [data-edition] .lesson-heading.solve-heading p {
+    line-height: 1.45;
+    font-size: 15px;
+  }
+  [data-edition] .lesson-heading.solve-heading h1 {
+    letter-spacing: -0.035em;
+    font-size: clamp(30px, 9vw, 38px);
+  }
+  .solve-input-actions button {
+    flex-grow: 1;
+    padding-inline: 8px;
+    font-size: 0.875rem;
+  }
   [data-edition='club'] .solve-heading + .method-selector {
     flex-wrap: wrap;
     overflow: visible;
     gap: 4px;
     padding-bottom: 0;
+    margin-bottom: 14px;
   }
   [data-edition='club'] .solve-heading + .method-selector > span {
     flex-basis: 100%;
@@ -229,6 +206,16 @@
   [data-edition] .scramble-form.solve-scramble {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+    padding: 12px;
+  }
+  [data-edition] .solve-scramble textarea {
+    min-height: 72px;
+  }
+  .solve-scramble .form-top {
+    margin-bottom: 6px;
+  }
+  .solve-scramble .form-bottom {
+    margin-top: 10px;
   }
   .scramble-preview {
     display: flex;
@@ -259,30 +246,12 @@
   }
 }
 @media (max-width: 400px) {
-  [data-solve-player] .playback-controls {
-    gap: 5px;
-  }
-  [data-solve-player] .playback-controls .play-button {
-    min-width: 56px;
+  .solve-scramble .form-top {
     gap: 4px;
-    padding: 0 8px;
   }
-  [data-solve-player] .playback-controls .icon-button {
-    padding-inline: 6px;
-  }
-  [data-solve-player] .playback-controls .speed {
-    display: grid;
-    gap: 0;
-  }
-  [data-solve-player] .nearby-moves {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 6px;
-  }
-  [data-solve-player] .nearby-moves button {
-    width: 100%;
-    min-width: 0;
-    padding-inline: 0;
+  .solve-scramble .form-top label,
+  .solve-scramble .form-top button {
+    font-size: 13px;
   }
   .scramble-preview h2 {
     font-size: 0.875rem;

@@ -3,7 +3,13 @@ import { createCubeEngine } from '../../core/cube';
 import type { CubeEngine, TraceStage, TeachingMove } from '../../core/types';
 import { createMethodTrace } from '../shared/trace';
 import { ADVANCED_RUNTIME } from './definition';
-import { solveAdvancedOLL, solveAdvancedPLL, solveAdvancedAUF } from './last-layer';
+import {
+  previewLastLayer,
+  solveAdvancedOLL,
+  solveAdvancedPLL,
+  solveAdvancedAUF,
+} from './last-layer';
+import { combineAdjacentTurns } from '../shared/connected-actions';
 import { legalPLLPermutations } from '../../../tests/fixtures/advanced-last-layer';
 import { checkAdvancedStage } from './stages';
 import { getCaseFixture } from '../../algorithms/fixtures';
@@ -54,6 +60,24 @@ it('uses_one_full_oll_and_handles_all_auf_offsets', () => {
     const stages = run(engine.apply(engine.solved(), ['z2', ...u, 'x']));
     expect(stages.slice(0, 2).flatMap((s) => s.actions)).toHaveLength(0);
     expect(stages[2].actions.some((a) => a.kind === 'algorithm')).toBe(false);
+  }
+});
+it('scores the same physical last-layer moves that the learner receives, including skips', () => {
+  for (const input of [
+    engine.solved(),
+    engine.apply(engine.solved(), ['z2', 'U2']),
+    getCaseFixture('oll-36/u1')!.initial,
+    getCaseFixture('oll-52/u0')!.initial,
+    getCaseFixture('pll-aa/u0')!.initial,
+    getCaseFixture('pll-v/u1')!.initial,
+  ]) {
+    for (const spin of [[], ['y'], ["y'"], ['y2']] as TeachingMove[][]) {
+      const state = engine.apply(input, spin);
+      const trace = run(state);
+      expect(previewLastLayer(engine, state)).toEqual(
+        trace.flatMap((stage) => combineAdjacentTurns(stage.actions.flatMap((a) => a.moves))),
+      );
+    }
   }
 });
 it('rejects_tampered_recognition_metadata', () => {

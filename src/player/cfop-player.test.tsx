@@ -68,6 +68,40 @@ it('shows CFOP pair targets, progress and the actual named maneuver', async () =
   expect(screen.getByLabelText('Playback speed')).toBeVisible();
   expect(screen.getByLabelText('Highlight target pieces')).toBeVisible();
 });
+it('leaves the cube untouched when continuing past an already complete stage', async () => {
+  const engine = await createCubeEngine();
+  const initial = engine.apply(engine.solved(), [
+    'x2',
+    ...invertTeachingMoves(CFOP_ALGORITHMS['pll-h'].moves),
+    'x2',
+  ]);
+  const result = solveCFOP(engine, initial);
+  if (!result.ok) throw new Error(result.message);
+  const flat = flattenTrace(result.trace);
+  const skipped = flat.stages.find(
+    (stage) => stage.start === stage.end && stage.end < flat.moves.length,
+  )!;
+  render(
+    <CubePlayer
+      engine={engine}
+      stage={skipped.id}
+      session={{
+        input: { kind: 'facelets', facelets: stateToFacelets(initial) },
+        trace: result.trace,
+      }}
+    />,
+  );
+  await screen.findByRole('alert');
+  const show = screen.getByRole('button', { name: 'Show one move' });
+  expect(show).toBeDisabled();
+  const player = screen.getByRole('region', { name: 'Cube player' });
+  const before = player.getAttribute('data-boundary-state');
+  fireEvent.click(screen.getByRole('button', { name: /^Continue to / }));
+  expect(show).toBeEnabled();
+  expect(screen.getByLabelText('Move position')).toHaveValue(String(skipped.start));
+  expect(player).toHaveAttribute('data-boundary-state', before!);
+  expect(screen.getByLabelText('Current turn')).toHaveTextContent(flat.moves[skipped.start]);
+});
 it.each(['oll-edge-dot', 'pll-h', 'pll-z'])(
   'shows the formula and its specific notation or segments: %s',
   async (id) => {
