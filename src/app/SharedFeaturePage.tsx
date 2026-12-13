@@ -33,7 +33,7 @@ export function SharedFeaturePage({
       ) : route.kind === 'algorithms' ? (
         <AlgorithmLibraryPage engine={engine} />
       ) : route.kind === 'algorithm' ? (
-        <AlgorithmDetailPage engine={engine} caseId={route.caseId} />
+        <AlgorithmDetailPage engine={engine} caseId={route.caseId} variantId={route.variantId} />
       ) : route.kind === 'solve' ? (
         <SolvePage engine={engine} method={route.method} />
       ) : (

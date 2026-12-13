@@ -3,6 +3,7 @@ import type { CubeEngine, SolveSession, StageId } from '../core/types';
 import type { PlaybackSource } from './playback-source';
 import { PlaybackView, type SolvePlaybackBookmark } from './PlaybackView';
 import { getMethod } from '../methods/registry';
+import './solve-playback.css';
 interface Props {
   engine: CubeEngine;
   session: SolveSession;
@@ -30,10 +31,13 @@ export function CubePlayer({
       sectionRequestId={stageRequestId}
       caseId={caseId}
       bookmark={bookmark}
-      onSectionChange={(id) => {
-        const stage = getMethod(session.trace.method).stages.find((s) => s.id === id);
-        if (stage) onStageChange?.(stage.id);
-      }}
+      onSectionChange={
+        onStageChange &&
+        ((id) => {
+          const stage = getMethod(session.trace.method).stages.find((s) => s.id === id);
+          if (stage) onStageChange(stage.id);
+        })
+      }
     />
   );
 }

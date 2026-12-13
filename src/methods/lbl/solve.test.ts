@@ -4,6 +4,8 @@ import type { CubeEngine } from '../../core/types';
 import { solveLBL } from './solve';
 import { createTraceBuilder, flattenTrace } from './trace';
 import { LBL_STAGE_IDS } from './stages';
+import { seededScramble } from '../../../tests/fixtures/lbl-cases';
+import { countTeachingMoves } from '../../core/move-metrics';
 let engine: CubeEngine;
 beforeAll(async () => {
   engine = await createCubeEngine();
@@ -30,6 +32,23 @@ it('returns a structured failure when its action or move budget is exhausted', (
     ok: false,
     code: 'budget',
   });
+});
+it('uses a shorter insertion order without lengthening the full solve', () => {
+  // The former fixed order ejected white corners before trying available upper pieces.
+  for (const [seed, original] of [
+    [3, 206],
+    [4, 179],
+    [8, 162],
+    [11, 188],
+  ]) {
+    const initial = engine.apply(engine.solved(), seededScramble(seed));
+    const result = solveLBL(engine, initial);
+    if (!result.ok) throw new Error(result.message);
+    const { moves } = flattenTrace(result.trace);
+    expect(engine.isSolved(engine.apply(initial, moves))).toBe(true);
+    const turns = countTeachingMoves(moves).faceTurnEquivalents;
+    expect(turns, `seed ${seed}`).toBeLessThan(original);
+  }
 });
 it('stops a repeating rule/state combination', () => {
   const trace = createTraceBuilder(engine, engine.solved());

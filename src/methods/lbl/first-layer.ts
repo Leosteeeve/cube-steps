@@ -1,3 +1,4 @@
+import type { Face } from '../../core/types';
 import { checkStage } from './stages';
 import { type LBLContext, type StageResult } from './trace';
 import {
@@ -5,17 +6,36 @@ import {
   chooseTurn,
   findPiece,
   hold,
+  observation,
   requireTarget,
   runRule,
   setup,
   solvedTarget,
   target,
 } from './rule-helpers';
-export function solveFirstLayer(c: LBLContext): StageResult {
+function cornerOrder(c: LBLContext, preferReady: boolean) {
+  const ids = ['UFR', 'URB', 'UBL', 'ULF'];
+  if (!preferReady) return ids;
+  const o = observation(c);
+  // Start the circuit with a white corner above its home, then prefer
+  // a side-facing white sticker that only needs one right-hand trigger.
+  const upper = ids.map((id) => findPiece(o, id)).filter((p) => p.slot.startsWith('U'));
+  const ready =
+    upper.find((p) =>
+      [...p.slot.slice(1)].every((f) => Object.values(p.stickers).includes(o.centers[f as Face])),
+    ) ??
+    upper.find((p) => p.stickers[p.slot[2] as Face] === 'white') ??
+    upper[0];
+  if (!ready) return ids;
+  const start = ids.indexOf(ready.id);
+  return [...ids.slice(start), ...ids.slice(0, start)];
+}
+
+export function solveFirstLayer(c: LBLContext, preferReady = false): StageResult {
   return runRule(c, () => {
     if (checkStage(c.engine, c.trace.current, 'first-layer')) return;
     hold(c, 'white', 'D');
-    for (const id of ['UFR', 'URB', 'UBL', 'ULF']) {
+    for (const id of cornerOrder(c, preferReady)) {
       if (solvedTarget(c, id)) continue;
       if (target(c, id).slot.includes('D')) {
         setup(

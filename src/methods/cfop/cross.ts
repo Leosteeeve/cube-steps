@@ -4,7 +4,7 @@ import { pieceSolved, whiteCrossSolved } from '../shared/pieces';
 import { EDGE_SLOTS } from '../../core/observations';
 import { RuleError } from '../shared/trace';
 import { preservesCrossEdges, recognizeCross } from './cross-cases';
-export function solveCFOPCross(c: CFOPContext): StageResult {
+export function solveCFOPCross(c: CFOPContext, direct = true): StageResult {
   const { engine, trace } = c;
   if (whiteCrossSolved(engine, trace.current)) return { ok: true, state: trace.current };
   ensureWhiteDown(c);
@@ -14,7 +14,7 @@ export function solveCFOPCross(c: CFOPContext): StageResult {
         o = engine.observe(before),
         edge = o.edges.find((p) => p.id === id)!;
       if (pieceSolved(edge, o)) break;
-      const match = recognizeCross(engine, before, id);
+      const match = recognizeCross(engine, before, id, direct);
       if (!match)
         throw new RuleError('unsupported-case', 'cfop-cross', `No cross rule for ${edge.slot}.`);
       trace.append({

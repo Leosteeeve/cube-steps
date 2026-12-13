@@ -117,8 +117,7 @@ export function TimerSurface({
       >
         <span aria-hidden="true">{display}</span>
       </button>
-      <p id="timer-help">Hold for 0.3 seconds to arm. Release to start. Press to stop.</p>
-      <p className="timer-gentle">Check your cube against the scramble diagram before starting.</p>
+      <p id="timer-help">Hold for 0.3 seconds until ready. Press again to stop.</p>
     </div>
   );
 }

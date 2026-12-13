@@ -95,6 +95,13 @@ export function createSourcePlaybackController(
     timeline,
     snapshot,
     play,
+    playOneMove() {
+      if (disposed || playing) return;
+      const { moveIndex } = snapshot();
+      if (moveIndex === count) return;
+      stopAt = moveIndex + 1;
+      play();
+    },
     pause,
     seekMove,
     restorePaused(position: {

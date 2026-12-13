@@ -1,4 +1,4 @@
-import type { CubeEngine } from '../../core/types';
+import type { CubeEngine, TeachingMove } from '../../core/types';
 import type { TraceBuilder } from '../shared/trace';
 import type { CrossTable } from './cross/table';
 import { canonicalHoldingMoves } from '../../core/holding-frame';
@@ -7,9 +7,9 @@ export interface AdvancedContext {
   trace: TraceBuilder;
   crossTable: CrossTable;
 }
-export function ensureAdvancedHolding({ engine, trace }: AdvancedContext): void {
+export function ensureAdvancedHolding({ engine, trace }: AdvancedContext): TeachingMove[] {
   const moves = canonicalHoldingMoves(engine, trace.current);
-  if (!moves.length) return;
+  if (!moves.length) return moves;
   trace.append({
     kind: 'regrip',
     ruleId: 'advanced-holding',
@@ -28,4 +28,5 @@ export function ensureAdvancedHolding({ engine, trace }: AdvancedContext): void 
       },
     },
   });
+  return moves;
 }

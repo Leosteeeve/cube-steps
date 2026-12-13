@@ -164,13 +164,13 @@
 [data-edition='club'] .move-explorer {
   max-width: 1340px;
   margin: auto;
-  padding: 38px 32px 16px;
+  padding: 12px 32px 16px;
 }
 [data-edition='club'] .moves-heading {
-  margin-bottom: 30px;
+  margin-bottom: 18px;
 }
 [data-edition='club'] .moves-heading h1 {
-  font: 650 42px/1.15 var(--club-font);
+  font: 650 42px/1.15 var(--club-display);
   letter-spacing: -1px;
   margin: 12px 0;
 }

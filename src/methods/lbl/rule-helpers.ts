@@ -10,17 +10,17 @@ import { LBL_ALGORITHMS, type AlgorithmId } from './catalog';
 import { checkStage, piecePositioned, pieceSolved } from './stages';
 import { RuleError, type LBLContext, type StageResult } from './trace';
 export const observation = (c: LBLContext) => c.engine.observe(c.trace.current);
-export function target(c: LBLContext, id: string): PieceObservation {
-  const o = observation(c);
+export function target(c: LBLContext, id: string, o = observation(c)): PieceObservation {
   const p = [...o.edges, ...o.corners].find((p) => p.id === id);
   if (!p) throw new RuleError('unsupported-case', c.trace.stageId, `Missing piece ${id}.`);
   return p;
 }
-export const solvedTarget = (c: LBLContext, id: string) =>
-  pieceSolved(target(c, id), observation(c));
-export function describe(c: LBLContext, id?: string): string {
+export function solvedTarget(c: LBLContext, id: string) {
+  const o = observation(c);
+  return pieceSolved(target(c, id, o), o);
+}
+export function describe(c: LBLContext, id?: string, o = observation(c)): string {
   if (!id) {
-    const o = observation(c);
     return `Yellow faces up on edges: ${
       o.edges
         .filter((p) => p.stickers.U === 'yellow')
@@ -38,7 +38,7 @@ export function describe(c: LBLContext, id?: string): string {
         .join(', ') || 'none'
     }.`;
   }
-  const p = target(c, id);
+  const p = target(c, id, o);
   return `The ${Object.values(p.stickers).join('–')} piece is at ${p.slot}: ${Object.entries(
     p.stickers,
   )
@@ -53,13 +53,14 @@ export function setup(
   id?: string,
 ): void {
   if (!moves.length) return;
-  const p = id ? target(c, id) : undefined;
+  const o = observation(c);
+  const p = id ? target(c, id, o) : undefined;
   c.trace.append({
     kind: moves.every((m) => /^[xyz]/.test(m)) ? 'regrip' : 'setup',
     ruleId,
     caseId: p?.slot ?? 'holding-frame',
     targets: id ? [id] : [],
-    recognition: describe(c, id),
+    recognition: describe(c, id, o),
     explanation,
     moves,
   });
@@ -72,7 +73,8 @@ export function algorithm(
   id?: string,
   repetition?: { group: string; index: number },
 ): void {
-  const p = id ? target(c, id) : undefined;
+  const o = observation(c);
+  const p = id ? target(c, id, o) : undefined;
   const stage = c.trace.stageId;
   const preserve =
     stage === 'first-layer'
@@ -82,7 +84,6 @@ export function algorithm(
         : ['top-cross', 'top-edges', 'top-corners'].includes(stage)
           ? 'middle-layer'
           : undefined;
-  const o = observation(c);
   const targets = id
     ? [id]
     : (stage === 'top-corners' ? o.corners : o.edges)
@@ -94,7 +95,7 @@ export function algorithm(
     ruleId,
     caseId: p?.slot ?? ruleId,
     targets,
-    recognition: describe(c, id),
+    recognition: describe(c, id, o),
     explanation,
     moves: [...LBL_ALGORITHMS[algorithmId].moves],
     repetition,
@@ -114,7 +115,7 @@ export function chooseTurn(
 ): TeachingMove[] {
   const choices: TeachingMove[][] = [[], [axis], [`${axis}2`], [`${axis}'`]];
   const result = choices.find((m) =>
-    condition(c.engine.observe(c.engine.apply(c.trace.current, m))),
+    condition(m.length ? c.engine.observe(c.engine.apply(c.trace.current, m)) : observation(c)),
   );
   if (!result)
     throw new RuleError(
@@ -127,7 +128,10 @@ export function chooseTurn(
 export function hold(c: LBLContext, color: Color, face: Face): void {
   const choices: TeachingMove[][] = [[], ['x'], ['x2'], ["x'"], ['z'], ["z'"]];
   const moves = choices.find(
-    (m) => c.engine.observe(c.engine.apply(c.trace.current, m)).centers[face] === color,
+    (m) =>
+      (m.length ? c.engine.observe(c.engine.apply(c.trace.current, m)) : observation(c)).centers[
+        face
+      ] === color,
   );
   if (!moves)
     throw new RuleError(

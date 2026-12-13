@@ -1,4 +1,4 @@
-import type { CubeEngine, CubeState, ExecutionMetrics } from '../../../core/types';
+import type { CubeEngine, CubeState, ExecutionMetrics, TeachingMove } from '../../../core/types';
 import { DEFAULT_F2L_LIMITS, type F2LLimits, type F2LTarget } from './types';
 import {
   enumerateWithEngine,
@@ -9,7 +9,8 @@ import {
 import { observeF2LPairs } from '../../cfop/f2l-cases';
 import { RuleError } from '../../shared/trace';
 import { createF2LBudget } from './budget';
-import { rankWithNext, zeroExecution, compareExecution, compareText } from './execution';
+import { rankWithNext, zeroExecution, compareText } from './execution';
+import { chooseFinish, type RankedCandidate } from './finish';
 export function selectF2LShortlist(candidates: readonly F2LCandidate[]): F2LCandidate[] {
   const counts = new Map<string, number>();
   return [...candidates].sort(compareImmediate).filter((c) => {
@@ -24,6 +25,7 @@ export function chooseF2LCandidate(
   baseEngine: CubeEngine,
   state: CubeState,
   limits: F2LLimits = DEFAULT_F2L_LIMITS,
+  previousMoves: readonly TeachingMove[] = [],
 ): F2LCandidate & { nextMetrics: ExecutionMetrics; compared: number } {
   const { engine } = createF2LBudget(baseEngine, limits.maxSimulations);
   const remaining = (s: CubeState) =>
@@ -41,15 +43,36 @@ export function chooseF2LCandidate(
     }
     return cache.get(key)!;
   };
-  const first = remaining(state).flatMap((t) => selectF2LShortlist(enumerate(state, t)));
-  const ranked: (F2LCandidate & { nextMetrics: ExecutionMetrics })[] = [];
+  const targets = remaining(state);
+  const first = targets
+    .flatMap((t) => selectF2LShortlist(enumerate(state, t)))
+    .sort(compareImmediate);
+  const ranked: RankedCandidate[] = [];
+  let bestQuality = Infinity,
+    bestEffort = Infinity;
   for (const candidate of first) {
+    // Even a perfect continuation has non-negative cost. The shortlist is
+    // sorted by quality then effort, so later holds cannot beat this bound.
+    // With two targets left, retain all comfortable finishes for LL scoring.
+    const [minQuality, minEffort] = rankWithNext(candidate.metrics, zeroExecution());
+    if (
+      minQuality > bestQuality ||
+      (targets.length > 2 && minQuality === bestQuality && minEffort > bestEffort)
+    )
+      break;
     const nextPairs = remaining(candidate.after);
-    let nextMetrics: ExecutionMetrics | undefined = nextPairs.length ? undefined : zeroExecution();
-    for (const next of nextPairs)
-      for (const c of enumerate(candidate.after, next))
-        if (!nextMetrics || compareExecution(c.metrics, nextMetrics) < 0) nextMetrics = c.metrics;
-    if (nextMetrics) ranked.push({ ...candidate, nextMetrics });
+    let next: F2LCandidate | undefined;
+    for (const pair of nextPairs)
+      for (const c of enumerate(candidate.after, pair))
+        if (!next || compareImmediate(c, next) < 0) next = c;
+    if (nextPairs.length && !next) continue;
+    const nextMetrics = next?.metrics ?? zeroExecution();
+    const [quality, effort] = rankWithNext(candidate.metrics, nextMetrics);
+    if (quality < bestQuality || (quality === bestQuality && effort < bestEffort)) {
+      bestQuality = quality;
+      bestEffort = effort;
+    }
+    ranked.push({ ...candidate, nextMetrics, next });
   }
   ranked.sort((a, b) => {
     const ar = rankWithNext(a.metrics, a.nextMetrics),
@@ -68,5 +91,7 @@ export function chooseF2LCandidate(
       'advanced-f2l',
       'No verified F2L pair has a valid continuation.',
     );
-  return { ...ranked[0], compared: first.length };
+  const selected = targets.length === 2 ? chooseFinish(engine, ranked, previousMoves) : ranked[0];
+  const { next: _, ...result } = selected;
+  return { ...result, compared: first.length };
 }

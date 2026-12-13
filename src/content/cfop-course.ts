@@ -46,7 +46,7 @@ export const CFOP_COURSE: readonly Lesson[] = [
     'Build the cross underneath.',
     'Place four white edges on the bottom, with each side color matching its center.',
     'Find a white edge and read its other color. Its home is between the white center and that side center. A white sticker facing down is only correct if its side sticker also matches.',
-    'Keep white down. Bring the chosen side center to the front. Extract a misplaced bottom or middle edge, align it above its home, and turn it into the bottom cross. If white faces sideways, use the shown preparation to turn it upward first. Each completed maneuver restores the cross edges already matched.',
+    'Keep white down and bring the matching side center to the front. A middle edge with its front color already matched can go straight down. For a sideways white sticker on top, bring the edge in through a side slot or flip it first. When white faces up above its home, turn F2. Check the other matched edges after each maneuver.',
     'Look underneath for four white stickers. Check the front, right, back and left edge stickers against their centers; this is a matched cross, not just a white shape.',
     'Work on one edge at a time. CFOP builds directly on the bottom; a cross that is already correct needs no rebuilding.',
     [],

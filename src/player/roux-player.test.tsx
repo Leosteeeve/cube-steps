@@ -63,6 +63,13 @@ it('shows the actual odd-M checkpoint and reverses it under reduced motion', asy
   expect(index).toBeGreaterThan(1);
   render(<CubePlayer engine={engine} session={session} />);
   await waitFor(() => expect(screen.getByRole('button', { name: 'Next move' })).toBeEnabled());
+  for (const n of [1, 2]) {
+    const centers = engine.observe(p.timeline.states[n]).centers;
+    const expected = centers.U + ' up · ' + centers.F + ' front';
+    expect(screen.getByLabelText('After this regrip')).toHaveTextContent(expected);
+    fireEvent.click(screen.getByRole('button', { name: 'Show one move' }));
+    expect(screen.getByLabelText('Current centers')).toHaveTextContent(expected);
+  }
   fireEvent.change(screen.getByLabelText('Move position'), { target: { value: index + 1 } });
   expect(await screen.findByText(/Middle-slice setup in progress/)).toBeVisible();
   expect(screen.getByLabelText('Current centers')).toHaveTextContent(

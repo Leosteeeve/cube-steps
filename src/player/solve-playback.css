@@ -1,0 +1,237 @@
+/* Shared by lessons and free solves, including direct entry to either route. */
+[data-edition] [data-solve-player] .cube-panel[data-background] .cube-meta {
+  padding: 12px 16px 0;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+[data-solve-player] .cube-view-bar {
+  margin: 0 16px;
+}
+[data-edition] [data-solve-player] .cube-panel[data-background] .cube-canvas {
+  height: clamp(235px, 36svh, 365px);
+}
+[data-edition] [data-solve-player] .cube-panel[data-background] .orbit-note {
+  margin: 0 14px 8px;
+  line-height: 1.35;
+}
+[data-solve-player] .cube-holding {
+  margin: 0 14px 14px;
+}
+[data-edition] [data-solve-player] .cube-holding .regrip-guide {
+  display: grid;
+  align-content: center;
+  min-height: calc(3em + 18px);
+  padding: 8px 12px;
+  border-radius: var(--club-radius, 12px);
+  line-height: 1.5;
+}
+[data-edition] [data-solve-player] .regrip-guide p {
+  margin: 0;
+}
+[data-solve-player] .regrip-guide small {
+  display: block;
+}
+[data-solve-player] .regrip-guide i,
+.turn-center i {
+  display: inline-block;
+  width: 0.78em;
+  height: 0.78em;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px #242b2840;
+  margin-right: 0.32em;
+}
+[data-edition] [data-solve-player] .cube-stage .playback-toolbar {
+  container-type: inline-size;
+  background: var(--club-surface, #fff);
+  padding: 8px clamp(12px, 2vw, 20px) max(12px, env(safe-area-inset-bottom));
+}
+.solve-phase,
+.turn-subject,
+.solve-turn-cue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.solve-phase {
+  justify-content: space-between;
+  color: var(--green);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.solve-phase strong {
+  flex: none;
+  max-width: 50%;
+}
+.solve-phase > span {
+  color: var(--muted);
+  text-align: right;
+}
+.solve-phase select {
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  text-align: right;
+  color: var(--muted);
+  background: transparent;
+  font-size: inherit;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.solve-turn-cue,
+.solve-checkpoint {
+  min-height: 70px;
+  padding-block: 4px 10px;
+}
+.solve-turn-cue code {
+  flex: none;
+  min-width: 2.25ch;
+  color: var(--green);
+  font: 400 clamp(2rem, 3vw, 2.75rem)/1.05 var(--club-mono, monospace);
+}
+.turn-subject {
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  line-height: 1.4;
+}
+.turn-subject strong {
+  font-size: 1.0625rem;
+}
+.turn-direction {
+  display: block;
+  margin-top: 2px;
+}
+.turn-center,
+.turn-direction,
+.solve-checkpoint {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.solve-checkpoint button {
+  min-height: 44px;
+  color: var(--green);
+  background: var(--soft);
+}
+[data-solve-player] .nearby-moves {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  overflow: visible;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+[data-solve-player] .nearby-moves button {
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  line-height: 1.3;
+  padding: 4px 0;
+  border-radius: 6px;
+  font-family: var(--club-mono, monospace);
+}
+[data-solve-player] .nearby-moves button span {
+  display: block;
+  font-size: 0.75rem;
+}
+[data-solve-player] .nearby-moves [data-completed] {
+  background: var(--soft);
+  border-color: transparent;
+}
+[data-solve-player] .nearby-moves [data-completed] span::before {
+  content: '✓ ';
+}
+[data-solve-player] .playback-controls {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr 1fr;
+  gap: 6px;
+}
+[data-solve-player] .playback-controls button {
+  width: auto;
+  min-height: 48px;
+  padding: 4px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+[data-solve-player] .show-move {
+  background: var(--green);
+  color: white;
+  border: 1px solid var(--green);
+}
+[data-solve-player] .show-move:hover:not(:disabled) {
+  color: white;
+  background: var(--club-accent-hover, #10543e);
+}
+[data-solve-player] .show-move[aria-disabled] {
+  background: var(--muted);
+  cursor: default;
+}
+[data-edition] [data-solve-player] .move-range {
+  display: block;
+  height: 40px;
+  margin: 0;
+}
+[data-solve-player] .player-options {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--muted);
+}
+[data-solve-player] .player-options :is(label, button, select) {
+  font-size: 0.875rem;
+  min-height: 44px;
+}
+[data-solve-player] .player-options .speed {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+[data-solve-player] .play-button {
+  min-width: 76px;
+  padding-inline: 8px;
+  gap: 6px;
+  color: var(--green);
+  background: var(--soft);
+}
+[data-solve-player] .play-button:hover:not(:disabled) {
+  color: #fff;
+}
+@container (max-width: 460px) {
+  .solve-turn-cue {
+    min-height: 82px;
+  }
+  [data-solve-player] .player-options {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  [data-solve-player] .player-options .play-button {
+    justify-self: start;
+  }
+  [data-solve-player] .player-options .speed {
+    justify-self: end;
+  }
+  [data-solve-player] .player-options .text-button {
+    text-align: right;
+  }
+}
+@container (max-width: 315px) {
+  [data-solve-player] .playback-controls button,
+  [data-solve-player] .player-options :is(label, button) {
+    font-size: 0.8125rem;
+  }
+  [data-solve-player] .player-options {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 620px) {
+  [data-edition] [data-solve-player] .cube-panel[data-background] .cube-canvas {
+    height: clamp(215px, 31svh, 285px);
+  }
+  [data-edition] [data-solve-player] .cube-holding .regrip-guide {
+    padding: 6px 8px;
+    min-height: calc(3em + 14px);
+    font-size: 0.8125rem;
+  }
+  [data-edition] [data-solve-player] .regrip-guide p {
+    font-size: 0.8125rem;
+  }
+}

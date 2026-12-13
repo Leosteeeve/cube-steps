@@ -15,10 +15,12 @@ import {
   changeCaseSelection,
   matchesCatalogCase,
 } from './catalog-draft';
-import { CatalogPractice, CatalogResults, CatalogSearch } from './CatalogControls';
+import { CatalogMatch, CatalogPractice, CatalogResults, CatalogSearch } from './CatalogControls';
+import { matchMoves } from './move-search';
 
 const useLibraryDraft = createCatalogDraft<readonly string[]>();
 const families = ['f2l', 'oll', 'pll'];
+const variants = Object.values(registry.variants);
 const cases = Object.values(registry.cases).sort(
   (a, b) =>
     families.indexOf(a.family) - families.indexOf(b.family) ||
@@ -52,11 +54,12 @@ export function AlgorithmLibraryPage({ engine }: { engine: CubeEngine }) {
   const groups = [
     ...new Set(cases.filter((c) => family === 'all' || c.family === family).map((c) => c.group)),
   ];
+  const matches = matchMoves(search, variants);
   const visible = cases.filter(
     (c) =>
       (family === 'all' || c.family === family) &&
       (group === 'all' || c.group === group) &&
-      matchesCatalogCase(search, c, families),
+      (matches ? matches.has(c.id) : matchesCatalogCase(search, c, families)),
   );
   function choose(ids: readonly string[], checked: boolean) {
     update({ practice: changeCaseSelection(selected, ids, checked) });
@@ -72,13 +75,15 @@ export function AlgorithmLibraryPage({ engine }: { engine: CubeEngine }) {
         <header className="index-heading">
           <p className="index-kicker">Advanced CFOP · Preview</p>
           <h1>CFOP formula library</h1>
-          <p>Match a corner–edge pair or last-layer pattern, then practice the cases you choose.</p>
+          <p>
+            Find a case by name or paste a sequence of moves. Select cases to practice together.
+          </p>
         </header>
         <div className="index-filters" ref={filtersTarget}>
           <CatalogSearch
             value={search}
             onChange={(value) => update({ search: value })}
-            example="Try OLL27, Z perm or a group name"
+            example="OLL27, Z perm or R U R′"
           />
           <div className="index-selectors">
             <label>
@@ -142,11 +147,18 @@ export function AlgorithmLibraryPage({ engine }: { engine: CubeEngine }) {
                   <p className="index-id">{c.group}</p>
                   <h2>
                     <CatalogCaseLink
-                      href={'#/algorithms/' + c.id}
+                      href={
+                        '#/algorithms/' +
+                        c.id +
+                        (matches
+                          ? '?variant=' + encodeURIComponent(matches.get(c.id)!.variant.id)
+                          : '')
+                      }
                       name={'Explore ' + c.label + ' →'}
                       label={c.label}
                     />
                   </h2>
+                  <CatalogMatch match={matches?.get(c.id)} />
                   <label className="index-check">
                     <input
                       type="checkbox"

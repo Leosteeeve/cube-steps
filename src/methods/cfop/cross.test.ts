@@ -7,6 +7,7 @@ import { solveCFOPCross } from './cross';
 import { pieceSolved, whiteCrossSolved } from '../shared/pieces';
 import { seededScramble } from '../../../tests/fixtures/lbl-cases';
 import { EDGE_SLOTS } from '../../core/observations';
+import { invertTeachingMoves } from '../../core/teaching-moves';
 let engine: CubeEngine;
 beforeAll(async () => {
   engine = await createCubeEngine();
@@ -44,6 +45,18 @@ it('skips a solved cross without changing grip', () => {
   const stage = run(initial);
   expect(stage.actions).toHaveLength(0);
   expect(stage.after).toEqual(initial);
+});
+it.each<TeachingMove[]>([
+  ['F'],
+  ["F'"],
+  ["R'", 'F', 'R'],
+  ['L', "F'", "L'"],
+  ["U'", "R'", 'F', 'R'],
+])('brings a sideways white edge straight into the cross (%j)', (...moves) => {
+  const initial = engine.apply(engine.solved(), ['x2', ...invertTeachingMoves(moves)]);
+  const stage = run(initial);
+  expect(stage.actions.flatMap((a) => a.moves)).toEqual(moves);
+  expect(engine.isSolved(stage.after)).toBe(true);
 });
 it('solves every edge location and orientation while preserving all already matched edges', () => {
   for (let slot = 0; slot < 12; slot++)

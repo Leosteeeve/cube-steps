@@ -50,20 +50,9 @@ export function TimerPage({
   const last = useMemo(() => orderedAttempts(history.attempts).at(-1), [history.attempts]);
   return (
     <div className="club-timer" data-phase={state.phase}>
-      <TourEntry tourId="timer" ready={timerTutorialAllowed(state, history)} />
       <div className="timer-title">
-        <div>
-          <p className="club-kicker">Your practice desk</p>
-          <h1>
-            Your time.
-            <br />
-            <em>Your progress.</em>
-          </h1>
-        </div>
-        <span className="timer-badge">
-          3 × 3<br />
-          <small>Free practice</small>
-        </span>
+        <h1>Practice timer</h1>
+        <TourEntry tourId="timer" ready={timerTutorialAllowed(state, history)} />
       </div>
       <div className="timer-workspace">
         <section className="timer-main-card" aria-label="Cube timer">

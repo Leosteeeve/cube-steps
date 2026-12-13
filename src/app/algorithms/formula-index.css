@@ -9,7 +9,7 @@
   width: 100%;
   max-width: 1240px;
   margin-inline: auto;
-  padding: clamp(24px, 4vw, 52px) clamp(16px, 4vw, 48px) 64px;
+  padding: clamp(12px, 2vw, 28px) clamp(16px, 4vw, 48px) 64px;
   box-sizing: border-box;
   color: var(--ink);
 }
@@ -232,6 +232,17 @@
 .index-empty p {
   margin: 6px 0;
   color: var(--muted);
+}
+.formula-index .index-match {
+  display: block;
+  margin-block: 8px;
+  overflow-wrap: anywhere;
+  font: 500 14px/1.65 var(--index-mono);
+}
+.index-match mark {
+  color: var(--index-paper);
+  background: var(--index-accent);
+  padding: 1px 2px;
 }
 .index-cases {
   display: grid;

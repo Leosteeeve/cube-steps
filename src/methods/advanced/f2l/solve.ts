@@ -3,17 +3,20 @@ import type { StageResult } from '../../contracts';
 import { chooseF2LCandidate } from './select';
 import { observeF2LPairs, preservesF2L } from '../../cfop/f2l-cases';
 import { RuleError } from '../../shared/trace';
+import { DEFAULT_F2L_LIMITS } from './types';
 export function solveAdvancedF2L(context: AdvancedContext): StageResult {
   const { engine, trace } = context;
   if (observeF2LPairs(engine, trace.current).every((p) => p.solved))
     return { ok: true, state: trace.current };
-  ensureAdvancedHolding(context);
+  // Include the entry hold in case it combines with the first working regrip.
+  const previousMoves = [...ensureAdvancedHolding(context)];
   for (let step = 0; step < 4; step++) {
     const pairs = observeF2LPairs(engine, trace.current),
       count = pairs.filter((p) => p.solved).length;
     if (count === 4) return { ok: true, state: trace.current };
-    const selected = chooseF2LCandidate(engine, trace.current);
+    const selected = chooseF2LCandidate(engine, trace.current, DEFAULT_F2L_LIMITS, previousMoves);
     for (const input of selected.actions) {
+      previousMoves.push(...input.moves);
       const before = trace.current,
         beforePairs = observeF2LPairs(engine, before),
         target = beforePairs.find((p) => p.cornerId === selected.target.cornerId)!;
@@ -41,7 +44,12 @@ export function solveAdvancedF2L(context: AdvancedContext): StageResult {
                 next: selected.nextMetrics,
                 compared: selected.compared,
               },
-              explanation: `Selected for visible recognition and comfortable execution, then fewer moves and regrips with the next pair. ${input.explanation}`,
+              explanation:
+                count === 2
+                  ? `Keep both remaining pairs easy to see and turn. Their order can also shorten the last layer. ${input.explanation}`
+                  : count === 3
+                    ? `Use this hold to finish the last pair. ${input.explanation}`
+                    : `Selected for visible recognition and comfortable execution, then fewer moves and regrips with the next pair. ${input.explanation}`,
             }
           : {}),
         check: {

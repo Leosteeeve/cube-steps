@@ -26,11 +26,12 @@ function Workspace({ trialMemory }: { trialMemory: TrialMemory }) {
       {state.view === 'analyze' && <TourEntry tourId="lab" ready />}
       <header className="lab-intro">
         <div>
-          <span className="eyebrow">A LITTLE CURIOSITY. A BETTER NEXT MOVE.</span>
-          <h1>Find your flow.</h1>
-          <p>Explore Cross + F2L routes. Understand the tradeoffs. Put them to the test.</p>
+          <span className="eyebrow">CFOP Lab · Experimental</span>
+          <h1>Compare cross and F2L solutions</h1>
+          <p>
+            Try different cross colors. Pin a route and see which pairs are easier to solve next.
+          </p>
         </div>
-        <span className="lab-badge">CFOP Lab · Experimental</span>
       </header>
       <nav className="lab-tabs" aria-label="Lab workspace">
         {(['analyze', 'compare', 'trials'] as const).map((v, i) => (

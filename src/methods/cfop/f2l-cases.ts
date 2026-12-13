@@ -25,6 +25,9 @@ export interface F2LMatch {
 }
 export const U_SETUPS: TeachingMove[][] = [[], ['U'], ['U2'], ["U'"]];
 const Y_SETUPS: TeachingMove[][] = [[], ['y'], ['y2'], ["y'"]];
+// Number of y quarter turns that bring a bottom slot to the front-right.
+const EDGE_FRAMES = ['FR', 'BR', 'BL', 'FL'];
+const CORNER_FRAMES = ['DRF', 'DBR', 'DLB', 'DFL'];
 const pairObservations = new WeakMap<CubeEngine, WeakMap<CubeState, readonly F2LPair[]>>();
 export function observeF2LPairs(engine: CubeEngine, state: CubeState): readonly F2LPair[] {
   let cache = pairObservations.get(engine);
@@ -147,14 +150,19 @@ export function recognizeF2L(
     return null;
   const [corner, edge] = pieces(o, pair);
   if (!corner.slot.includes('U') || !edge.slot.includes('U')) {
-    const cornerTrapped = !corner.slot.includes('U');
-    const y = Y_SETUPS.find((moves) => {
-      const [c, e] = pieces(engine.observe(engine.apply(state, moves)), pair);
-      return cornerTrapped ? c.slot === 'DRF' : e.slot === 'FR';
-    })!;
-    const working = engine.apply(state, y);
+    const y =
+      Y_SETUPS[
+        corner.slot.includes('U')
+          ? EDGE_FRAMES.indexOf(edge.slot)
+          : CORNER_FRAMES.indexOf(corner.slot)
+      ];
+    if (!y) return null;
+    const working = y.length ? engine.apply(state, y) : state;
     const u = U_SETUPS.find((moves) => {
-      const [c, e] = pieces(engine.observe(engine.apply(working, moves)), pair);
+      const [c, e] = pieces(
+        engine.observe(moves.length ? engine.apply(working, moves) : working),
+        pair,
+      );
       return c.slot !== 'UFR' && e.slot !== 'UB';
     })!;
     return {
@@ -165,14 +173,20 @@ export function recognizeF2L(
       recognition: describeF2L(o, pair, 'f2l-trapped', 'prepare'),
     };
   }
-  const y = Y_SETUPS.find(
-    (moves) =>
-      observeF2LPairs(engine, engine.apply(state, moves)).find((p) => p.cornerId === pair.cornerId)!
-        .slot === 'FR',
-  )!;
-  const working = engine.apply(state, y);
-  for (const u of U_SETUPS) {
-    const signature = pairSignature(engine.observe(engine.apply(working, u)), pair);
+  const y = Y_SETUPS[EDGE_FRAMES.indexOf(pair.slot)];
+  if (!y) return null;
+  const working = y.length ? engine.apply(state, y) : state;
+  // Keep the normalized observation during the connected-block check. Both
+  // decisions use the same four upper-layer positions.
+  let normalized: CubeObservation | undefined,
+    uIndex = 0;
+  for (const [index, u] of U_SETUPS.entries()) {
+    const view = engine.observe(u.length ? engine.apply(working, u) : working);
+    const signature = pairSignature(view, pair);
+    if (signature.startsWith('UFR:')) {
+      normalized = view;
+      uIndex = index;
+    }
     const id =
       signature === 'ULF:L:UF:F'
         ? 'f2l-right-toward'
@@ -188,10 +202,7 @@ export function recognizeF2L(
         recognition: describeF2L(o, pair, 'f2l-connected', 'insert'),
       };
   }
-  const uIndex = U_SETUPS.findIndex(
-    (moves) => pieces(engine.observe(engine.apply(working, moves)), pair)[0].slot === 'UFR',
-  );
-  const normalized = engine.observe(engine.apply(working, U_SETUPS[uIndex]));
+  if (!normalized) return null;
   const recipe = F2L_PREPARATIONS[pairSignature(normalized, pair).slice(4)];
   if (!recipe) return null;
   const [c, e] = pieces(normalized, pair);
